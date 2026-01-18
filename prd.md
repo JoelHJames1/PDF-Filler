@@ -491,7 +491,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 
 ### PHASE 1 – AUTH & USER SYSTEM (Frontend)
 
-- [ ] Create Login page component with form
+- [x] Create Login page component with form
 - [ ] Create Register page component with form
 - [ ] Implement JWT storage (localStorage or cookie)
 - [ ] Create ProtectedRoute component for route guarding

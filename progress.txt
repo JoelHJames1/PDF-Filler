@@ -417,3 +417,49 @@
 - Linting: Both frontend and backend pass ESLint checks
 - Formatting: Both frontend and backend pass Prettier checks
 - Build: Both frontend and backend compile successfully
+
+## 2026-01-18: Create Login page component with form
+
+### Completed
+- Created frontend/src/api directory with auth module
+- Created auth API module (frontend/src/api/auth.ts) with:
+  - LoginCredentials interface for type-safe request body
+  - LoginResponse interface for API response type
+  - ApiError interface for error handling
+  - loginUser function: sends POST request to /api/auth/login
+    - Uses axios for HTTP requests
+    - Handles AxiosError and extracts API error messages
+    - Throws Error with appropriate message for network errors
+- Created frontend/src/config directory with environment configuration
+- Created env config module (frontend/src/config/env.ts) with:
+  - EnvConfig interface for type-safe environment config
+  - initializeEnvConfig function: called from main.tsx with Vite env vars
+  - setEnvConfig and resetEnvConfig for testing
+  - env object with apiUrl getter for use in API modules
+- Created frontend/src/pages directory for page components
+- Created LoginPage component (frontend/src/pages/LoginPage.tsx) with:
+  - LoginPageProps interface with optional onLoginSuccess callback
+  - Form with email and password inputs
+  - Client-side validation (required fields)
+  - Loading state management with disabled inputs during submission
+  - Error display with role="alert" for accessibility
+  - Proper autocomplete attributes for email and password
+  - CSS styling in LoginPage.css
+- Updated main.tsx to initialize environment config from Vite env vars
+- Added @testing-library/user-event dev dependency for testing
+- Created comprehensive tests (frontend/src/__tests__/LoginPage.test.tsx):
+  - 19 test cases covering:
+    - Rendering tests (form elements, input attributes)
+    - Form input handling (typing updates state)
+    - Form validation (empty email/password errors)
+    - Form submission (calls API, trims email, onLoginSuccess callback)
+    - Error handling (API errors, generic errors)
+    - Loading state (button text, disabled inputs, re-enable on failure)
+    - Error clearing on new submission
+    - Form submission via Enter key
+
+### Test Results
+- Backend: 140 tests passing
+- Frontend: 21 tests passing (2 App + 19 LoginPage)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks
