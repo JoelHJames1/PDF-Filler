@@ -973,3 +973,58 @@
 - Frontend: 280 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer + 32 PdfPageCanvas)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Create PdfPageOverlay component
+
+### Completed
+- Created PdfPageOverlay component (frontend/src/components/PdfViewer/PdfPageOverlay.tsx) with:
+  - OverlayItem interface: defines structure for overlay items (text, image, signature)
+  - PdfPageOverlayProps interface: width, height, scale, items, selectedItemId, isEditing, callbacks, className, children, pageNumber
+  - PdfPageOverlayRef interface: getContainer, getSelectedItemId, selectItem, getItems, isEditingMode, clientToOverlayCoords
+  - Support for rendering text overlays with customizable font, size, and color
+  - Support for rendering image overlays with imageData (base64)
+  - Support for rendering signature overlays with imageData (base64)
+  - Item selection with visual highlight (selected class)
+  - Controlled and uncontrolled selection state modes
+  - Drag and drop functionality for repositioning overlay items
+  - Mouse event handling (click, mousedown, mousemove, mouseup, mouseleave)
+  - Keyboard event handling (Delete/Backspace for deletion, Escape for deselection)
+  - Scale-aware text rendering (font size scales with zoom)
+  - Coordinate conversion helper (clientToOverlayCoords)
+  - Pointer events disabled when not editing (pass-through clicks)
+  - Proper accessibility attributes (role, aria-label, tabIndex)
+  - Custom className support
+  - forwardRef with useImperativeHandle for external access
+- Created PdfPageOverlay.css with styling for:
+  - Overlay container with proper positioning
+  - Editing and dragging cursor states
+  - Overlay item base styles with hover and selection states
+  - Text, image, and signature overlay specific styles
+  - Resize handles (for future use)
+  - Selection highlight and delete button styles (for future use)
+- Updated PdfViewer/index.ts to export PdfPageOverlay, PdfPageOverlayProps, PdfPageOverlayRef, OverlayItem
+- Updated components/index.ts to export PdfPageOverlay and its types
+- Created comprehensive tests (frontend/src/__tests__/PdfPageOverlay.test.tsx):
+  - 71 test cases covering:
+    - Rendering tests (container, dimensions, className, children, data attributes, pointer events)
+    - Accessibility tests (role, aria-label, tabIndex, focusability)
+    - Text item rendering (content, position, styling, scale, default styles, aria-label, data-item-type)
+    - Image item rendering (source, position, dimensions, aria-label, data-item-type)
+    - Signature item rendering (source, aria-label, data-item-type)
+    - Multiple items rendering (unique keys)
+    - Item selection (highlight, callbacks, background click deselection)
+    - Overlay click callbacks (editing mode, not editing, item click prevention)
+    - Item dragging (cursor, onItemMove, mouse up/leave stop, not editing prevention, dragging class)
+    - Keyboard interactions (Delete, Backspace, Escape, no selection handling)
+    - Editing mode classes
+    - Ref methods (getContainer, getSelectedItemId, selectItem, getItems, isEditingMode, clientToOverlayCoords)
+    - Item focusability (editing vs not editing)
+    - Items without imageData
+    - Internal selection state management
+    - Export verification
+
+### Test Results
+- Backend: 314 tests passing
+- Frontend: 351 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer + 32 PdfPageCanvas + 71 PdfPageOverlay)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks

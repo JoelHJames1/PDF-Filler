@@ -6,3 +6,6 @@ export type { PdfViewerProps, PdfViewerRef } from './PdfViewer';
 
 export { PdfPageCanvas } from './PdfViewer';
 export type { PdfPageCanvasProps, PdfPageCanvasRef } from './PdfViewer';
+
+export { PdfPageOverlay } from './PdfViewer';
+export type { PdfPageOverlayProps, PdfPageOverlayRef, OverlayItem } from './PdfViewer';

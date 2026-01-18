@@ -1,0 +1,141 @@
+.pdf-page-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.pdf-page-overlay.editing {
+  cursor: crosshair;
+}
+
+.pdf-page-overlay.dragging {
+  cursor: move;
+}
+
+/* Base overlay item styles */
+.pdf-overlay-item {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 2px;
+  background-color: transparent;
+  transition: outline 0.1s ease;
+}
+
+.pdf-overlay-item:hover {
+  outline: 1px dashed rgba(74, 144, 217, 0.5);
+}
+
+.pdf-overlay-item.selected {
+  outline: 2px solid #4a90d9;
+  z-index: 100;
+}
+
+.pdf-overlay-item:focus {
+  outline: 2px solid #4a90d9;
+  outline-offset: 1px;
+}
+
+/* Text overlay specific styles */
+.pdf-overlay-text {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow: hidden;
+}
+
+.pdf-overlay-text.editing {
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid #ccc;
+}
+
+/* Image overlay specific styles */
+.pdf-overlay-image,
+.pdf-overlay-signature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pdf-overlay-image img,
+.pdf-overlay-signature img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Resize handles (for future use) */
+.pdf-overlay-resize-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background-color: #4a90d9;
+  border: 1px solid #fff;
+  border-radius: 2px;
+  z-index: 101;
+}
+
+.pdf-overlay-resize-handle.nw {
+  top: -4px;
+  left: -4px;
+  cursor: nw-resize;
+}
+
+.pdf-overlay-resize-handle.ne {
+  top: -4px;
+  right: -4px;
+  cursor: ne-resize;
+}
+
+.pdf-overlay-resize-handle.sw {
+  bottom: -4px;
+  left: -4px;
+  cursor: sw-resize;
+}
+
+.pdf-overlay-resize-handle.se {
+  bottom: -4px;
+  right: -4px;
+  cursor: se-resize;
+}
+
+/* Selection highlight */
+.pdf-overlay-item.selected::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background-color: rgba(74, 144, 217, 0.1);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Delete button (for future use) */
+.pdf-overlay-delete-btn {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background-color: #e74c3c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 102;
+}
+
+.pdf-overlay-item.selected .pdf-overlay-delete-btn {
+  display: flex;
+}
+
+.pdf-overlay-delete-btn:hover {
+  background-color: #c0392b;
+}
