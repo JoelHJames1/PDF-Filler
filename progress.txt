@@ -871,3 +871,57 @@
 - Frontend: 215 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 67 PdfViewer)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Implement zoom and scale support
+
+### Completed
+- Extended PdfViewer component (frontend/src/components/PdfViewer/PdfViewer.tsx) with:
+  - showZoomControls prop (default: true) to control zoom toolbar visibility
+  - minScale prop (default: 0.1) for minimum allowed zoom level
+  - maxScale prop (default: 5.0) for maximum allowed zoom level
+  - zoomStep prop (default: 0.25) for zoom in/out button increment
+  - onScaleChange callback for external zoom level tracking
+  - Internal currentScale state for managing zoom level
+  - setScale method: sets zoom level with min/max clamping and rounding
+  - zoomIn method: increases zoom by one step
+  - zoomOut method: decreases zoom by one step
+  - resetZoom method: resets zoom to 100%
+  - handleZoomSelectChange handler for dropdown selection
+  - canZoomIn and canZoomOut computed values for button states
+  - scalePercentage computed value for display
+- Added zoom toolbar UI with:
+  - Zoom out button (−) with proper disabled state at min scale
+  - Zoom in button (+) with proper disabled state at max scale
+  - Zoom select dropdown with preset values (50%, 75%, 100%, 125%, 150%, 200%, 300%, 400%)
+  - Custom scale option when current scale is not a preset
+  - Reset button (disabled when at 100%)
+  - Zoom display showing current percentage
+  - All controls have proper aria-labels and titles for accessibility
+- Exported zoom constants (ZOOM_PRESETS, MIN_SCALE, MAX_SCALE, ZOOM_STEP)
+- Updated PdfViewerRef interface with zoom methods (setScale, zoomIn, zoomOut, resetZoom, getCurrentScale)
+- Extended PdfViewer.css with comprehensive zoom toolbar styling:
+  - Dark semi-transparent background matching navigation toolbar
+  - Button styling with hover and disabled states
+  - Select dropdown styling with focus states
+  - Responsive design for zoom controls
+- Extended PdfViewer tests (frontend/src/__tests__/PdfViewer.test.tsx) with:
+  - 33 new test cases covering:
+    - Zoom constants exports verification
+    - Zoom toolbar visibility (show/hide with prop, no doc state)
+    - Zoom controls rendering (out/in/reset buttons, select dropdown, display)
+    - Zoom select dropdown options (all presets, default selection, initial scale)
+    - Zoom in functionality (scale change, callback, viewport update, max limit)
+    - Zoom out functionality (scale change, callback, min limit)
+    - Zoom reset functionality (reset to 100%, disabled states)
+    - Zoom select dropdown functionality (value selection)
+    - Custom zoom bounds (minScale, maxScale, zoomStep props)
+    - Scale clamping (beyond min/max)
+    - Scale prop changes (controlled mode)
+    - Non-preset scale values (custom option in dropdown)
+    - Export verification from component and components index
+
+### Test Results
+- Backend: 314 tests passing
+- Frontend: 248 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks

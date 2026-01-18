@@ -204,3 +204,103 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Zoom toolbar styles */
+.pdf-viewer-zoom-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: rgba(0, 0, 0, 0.75);
+  border-radius: 4px;
+  margin-top: 8px;
+}
+
+.pdf-viewer-zoom-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.pdf-viewer-zoom-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.pdf-viewer-zoom-btn:focus {
+  outline: 2px solid #4a90d9;
+  outline-offset: 2px;
+}
+
+.pdf-viewer-zoom-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pdf-viewer-zoom-select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  min-width: 80px;
+}
+
+.pdf-viewer-zoom-select:focus {
+  outline: none;
+  border-color: #4a90d9;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.pdf-viewer-zoom-select option {
+  background-color: #333;
+  color: #fff;
+}
+
+.pdf-viewer-zoom-reset-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.pdf-viewer-zoom-reset-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.pdf-viewer-zoom-reset-btn:focus {
+  outline: 2px solid #4a90d9;
+  outline-offset: 2px;
+}
+
+.pdf-viewer-zoom-reset-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pdf-viewer-zoom-display {
+  color: #fff;
+  font-size: 13px;
+  min-width: 50px;
+  text-align: center;
+}

@@ -3,7 +3,12 @@
  */
 import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PdfViewer from '../components/PdfViewer/PdfViewer';
+import PdfViewer, {
+  ZOOM_PRESETS,
+  MIN_SCALE,
+  MAX_SCALE,
+  ZOOM_STEP,
+} from '../components/PdfViewer/PdfViewer';
 
 // Mock pdfjs-dist and our pdfjs lib
 const mockGetPage = jest.fn();
@@ -1008,6 +1013,507 @@ describe('PdfViewer', () => {
       await waitFor(() => {
         expect(screen.getByTestId('pdf-viewer-toolbar-page-info')).toHaveTextContent('1 / 1');
       });
+    });
+  });
+
+  describe('zoom constants', () => {
+    it('exports ZOOM_PRESETS with correct values', () => {
+      expect(ZOOM_PRESETS).toEqual([0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0]);
+    });
+
+    it('exports MIN_SCALE with correct value', () => {
+      expect(MIN_SCALE).toBe(0.1);
+    });
+
+    it('exports MAX_SCALE with correct value', () => {
+      expect(MAX_SCALE).toBe(5.0);
+    });
+
+    it('exports ZOOM_STEP with correct value', () => {
+      expect(ZOOM_STEP).toBe(0.25);
+    });
+  });
+
+  describe('zoom toolbar visibility', () => {
+    it('shows zoom toolbar when showZoomControls is true (default)', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-toolbar')).toBeInTheDocument();
+      });
+    });
+
+    it('hides zoom toolbar when showZoomControls is false', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" showZoomControls={false} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('pdf-viewer-zoom-toolbar')).not.toBeInTheDocument();
+      });
+    });
+
+    it('does not show zoom toolbar when no document is loaded', () => {
+      render(<PdfViewer />);
+      expect(screen.queryByTestId('pdf-viewer-zoom-toolbar')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('zoom controls rendering', () => {
+    it('renders zoom out button', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const zoomOutBtn = screen.getByTestId('pdf-viewer-zoom-out-btn');
+        expect(zoomOutBtn).toBeInTheDocument();
+        expect(zoomOutBtn).toHaveAttribute('aria-label', 'Zoom out');
+        expect(zoomOutBtn).toHaveAttribute('title', 'Zoom out');
+      });
+    });
+
+    it('renders zoom in button', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const zoomInBtn = screen.getByTestId('pdf-viewer-zoom-in-btn');
+        expect(zoomInBtn).toBeInTheDocument();
+        expect(zoomInBtn).toHaveAttribute('aria-label', 'Zoom in');
+        expect(zoomInBtn).toHaveAttribute('title', 'Zoom in');
+      });
+    });
+
+    it('renders zoom reset button', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const resetBtn = screen.getByTestId('pdf-viewer-zoom-reset-btn');
+        expect(resetBtn).toBeInTheDocument();
+        expect(resetBtn).toHaveAttribute('aria-label', 'Reset zoom to 100%');
+        expect(resetBtn).toHaveAttribute('title', 'Reset zoom to 100%');
+      });
+    });
+
+    it('renders zoom select dropdown', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const zoomSelect = screen.getByTestId('pdf-viewer-zoom-select');
+        expect(zoomSelect).toBeInTheDocument();
+        expect(zoomSelect).toHaveAttribute('aria-label', 'Zoom level');
+      });
+    });
+
+    it('renders zoom display showing current percentage', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const zoomDisplay = screen.getByTestId('pdf-viewer-zoom-display');
+        expect(zoomDisplay).toBeInTheDocument();
+        expect(zoomDisplay).toHaveTextContent('100%');
+      });
+    });
+  });
+
+  describe('zoom select dropdown options', () => {
+    it('renders all zoom presets as options', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const zoomSelect = screen.getByTestId('pdf-viewer-zoom-select');
+        const options = zoomSelect.querySelectorAll('option');
+
+        // Check all presets are present
+        ZOOM_PRESETS.forEach((preset) => {
+          const optionText = `${Math.round(preset * 100)}%`;
+          const option = Array.from(options).find((opt) => opt.textContent === optionText);
+          expect(option).toBeTruthy();
+        });
+      });
+    });
+
+    it('has default scale of 1.0 (100%) selected', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const zoomSelect = screen.getByTestId('pdf-viewer-zoom-select') as HTMLSelectElement;
+        expect(zoomSelect.value).toBe('1');
+      });
+    });
+
+    it('selects correct option when initial scale is provided', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" scale={1.5} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const zoomSelect = screen.getByTestId('pdf-viewer-zoom-select') as HTMLSelectElement;
+        expect(zoomSelect.value).toBe('1.5');
+      });
+    });
+  });
+
+  describe('zoom in functionality', () => {
+    it('increases zoom by step when zoom in button is clicked', async () => {
+      const onScaleChange = jest.fn();
+      render(<PdfViewer url="http://example.com/test.pdf" onScaleChange={onScaleChange} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-toolbar')).toBeInTheDocument();
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-zoom-in-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onScaleChange).toHaveBeenCalledWith(1.25);
+        expect(screen.getByTestId('pdf-viewer-zoom-display')).toHaveTextContent('125%');
+      });
+    });
+
+    it('updates viewport scale when zoom in is clicked', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(mockPage.getViewport).toHaveBeenCalledWith({ scale: 1.0 });
+      });
+
+      mockPage.getViewport.mockClear();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-zoom-in-btn'));
+      });
+
+      await waitFor(() => {
+        expect(mockPage.getViewport).toHaveBeenCalledWith({ scale: 1.25 });
+      });
+    });
+
+    it('disables zoom in button at max scale', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" scale={5.0} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-in-btn')).toBeDisabled();
+      });
+    });
+  });
+
+  describe('zoom out functionality', () => {
+    it('decreases zoom by step when zoom out button is clicked', async () => {
+      const onScaleChange = jest.fn();
+      render(<PdfViewer url="http://example.com/test.pdf" onScaleChange={onScaleChange} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-toolbar')).toBeInTheDocument();
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-zoom-out-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onScaleChange).toHaveBeenCalledWith(0.75);
+        expect(screen.getByTestId('pdf-viewer-zoom-display')).toHaveTextContent('75%');
+      });
+    });
+
+    it('disables zoom out button at min scale', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" scale={0.1} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-out-btn')).toBeDisabled();
+      });
+    });
+  });
+
+  describe('zoom reset functionality', () => {
+    it('resets zoom to 100% when reset button is clicked', async () => {
+      const onScaleChange = jest.fn();
+      render(
+        <PdfViewer url="http://example.com/test.pdf" scale={2.0} onScaleChange={onScaleChange} />
+      );
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-display')).toHaveTextContent('200%');
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-zoom-reset-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onScaleChange).toHaveBeenCalledWith(1.0);
+        expect(screen.getByTestId('pdf-viewer-zoom-display')).toHaveTextContent('100%');
+      });
+    });
+
+    it('disables reset button when already at 100%', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" scale={1.0} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-reset-btn')).toBeDisabled();
+      });
+    });
+
+    it('enables reset button when not at 100%', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" scale={1.5} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-reset-btn')).not.toBeDisabled();
+      });
+    });
+  });
+
+  describe('zoom select dropdown functionality', () => {
+    it('changes zoom when dropdown value is selected', async () => {
+      const user = userEvent.setup();
+      const onScaleChange = jest.fn();
+      render(<PdfViewer url="http://example.com/test.pdf" onScaleChange={onScaleChange} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-select')).toBeInTheDocument();
+      });
+
+      await user.selectOptions(screen.getByTestId('pdf-viewer-zoom-select'), '2');
+
+      await waitFor(() => {
+        expect(onScaleChange).toHaveBeenCalledWith(2);
+        expect(screen.getByTestId('pdf-viewer-zoom-display')).toHaveTextContent('200%');
+      });
+    });
+  });
+
+  describe('custom zoom bounds', () => {
+    it('respects custom minScale', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" scale={0.5} minScale={0.5} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-out-btn')).toBeDisabled();
+      });
+    });
+
+    it('respects custom maxScale', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" scale={2.0} maxScale={2.0} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-in-btn')).toBeDisabled();
+      });
+    });
+
+    it('respects custom zoomStep', async () => {
+      const onScaleChange = jest.fn();
+      render(
+        <PdfViewer url="http://example.com/test.pdf" zoomStep={0.5} onScaleChange={onScaleChange} />
+      );
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-toolbar')).toBeInTheDocument();
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-zoom-in-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onScaleChange).toHaveBeenCalledWith(1.5);
+      });
+    });
+
+    it('clamps zoom to minScale when zooming out beyond minimum', async () => {
+      const onScaleChange = jest.fn();
+      render(
+        <PdfViewer
+          url="http://example.com/test.pdf"
+          scale={0.2}
+          minScale={0.1}
+          zoomStep={0.25}
+          onScaleChange={onScaleChange}
+        />
+      );
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-toolbar')).toBeInTheDocument();
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-zoom-out-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onScaleChange).toHaveBeenCalledWith(0.1);
+      });
+    });
+
+    it('clamps zoom to maxScale when zooming in beyond maximum', async () => {
+      const onScaleChange = jest.fn();
+      render(
+        <PdfViewer
+          url="http://example.com/test.pdf"
+          scale={4.9}
+          maxScale={5.0}
+          zoomStep={0.25}
+          onScaleChange={onScaleChange}
+        />
+      );
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-toolbar')).toBeInTheDocument();
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-zoom-in-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onScaleChange).toHaveBeenCalledWith(5.0);
+      });
+    });
+  });
+
+  describe('scale prop changes', () => {
+    it('updates scale when scale prop changes', async () => {
+      const { rerender } = render(<PdfViewer url="http://example.com/test.pdf" scale={1.0} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-display')).toHaveTextContent('100%');
+      });
+
+      rerender(<PdfViewer url="http://example.com/test.pdf" scale={1.5} />);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-zoom-display')).toHaveTextContent('150%');
+      });
+    });
+  });
+
+  describe('zoom with non-preset value', () => {
+    it('shows custom scale in dropdown when not in presets', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" scale={1.3} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const zoomSelect = screen.getByTestId('pdf-viewer-zoom-select');
+        const options = zoomSelect.querySelectorAll('option');
+        const customOption = Array.from(options).find((opt) => opt.textContent === '130%');
+        expect(customOption).toBeTruthy();
+      });
+    });
+  });
+
+  describe('zoom exports', () => {
+    it('exports zoom constants from component index', async () => {
+      const exports = await import('../components/PdfViewer');
+      expect(exports.ZOOM_PRESETS).toBeDefined();
+      expect(exports.MIN_SCALE).toBeDefined();
+      expect(exports.MAX_SCALE).toBeDefined();
+      expect(exports.ZOOM_STEP).toBeDefined();
+    });
+
+    it('exports zoom constants from components index', async () => {
+      const exports = await import('../components');
+      expect(exports.ZOOM_PRESETS).toBeDefined();
+      expect(exports.MIN_SCALE).toBeDefined();
+      expect(exports.MAX_SCALE).toBeDefined();
+      expect(exports.ZOOM_STEP).toBeDefined();
     });
   });
 });

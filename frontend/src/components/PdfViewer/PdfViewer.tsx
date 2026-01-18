@@ -3,6 +3,18 @@ import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { loadPdfDocument, loadPdfFromFile } from '../../lib/pdfjs';
 import './PdfViewer.css';
 
+/** Default zoom presets available in the zoom dropdown */
+export const ZOOM_PRESETS = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0] as const;
+
+/** Minimum allowed scale */
+export const MIN_SCALE = 0.1;
+
+/** Maximum allowed scale */
+export const MAX_SCALE = 5.0;
+
+/** Default zoom step for zoom in/out buttons */
+export const ZOOM_STEP = 0.25;
+
 /**
  * Props for the PdfViewer component
  */
@@ -25,12 +37,22 @@ export interface PdfViewerProps {
   onPageChange?: (pageNumber: number, totalPages: number) => void;
   /** Callback when page is rendered */
   onPageRender?: (pageNumber: number) => void;
+  /** Callback when scale/zoom changes */
+  onScaleChange?: (newScale: number) => void;
   /** CSS class name for the container */
   className?: string;
   /** Whether to show page info overlay */
   showPageInfo?: boolean;
   /** Whether to show navigation controls */
   showNavigation?: boolean;
+  /** Whether to show zoom controls */
+  showZoomControls?: boolean;
+  /** Minimum allowed scale (default: 0.1) */
+  minScale?: number;
+  /** Maximum allowed scale (default: 5.0) */
+  maxScale?: number;
+  /** Zoom step for zoom in/out buttons (default: 0.25) */
+  zoomStep?: number;
 }
 
 /**
@@ -43,6 +65,7 @@ interface PdfViewerState {
   isLoading: boolean;
   error: Error | null;
   isRendering: boolean;
+  currentScale: number;
 }
 
 /**
@@ -60,9 +83,14 @@ function PdfViewer({
   onDocumentError,
   onPageChange,
   onPageRender,
+  onScaleChange,
   className,
   showPageInfo = true,
   showNavigation = true,
+  showZoomControls = true,
+  minScale = MIN_SCALE,
+  maxScale = MAX_SCALE,
+  zoomStep = ZOOM_STEP,
 }: PdfViewerProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderTaskRef = useRef<ReturnType<PDFPageProxy['render']> | null>(null);
@@ -74,6 +102,7 @@ function PdfViewer({
     isLoading: false,
     error: null,
     isRendering: false,
+    currentScale: scale,
   });
 
   // State for the go-to-page input
@@ -98,7 +127,7 @@ function PdfViewer({
 
       try {
         const page = await state.document.getPage(pageNumber);
-        const viewport = page.getViewport({ scale });
+        const viewport = page.getViewport({ scale: state.currentScale });
         const canvas = canvasRef.current;
         const context = canvas.getContext('2d');
 
@@ -136,7 +165,7 @@ function PdfViewer({
         }));
       }
     },
-    [state.document, scale, onPageRender]
+    [state.document, state.currentScale, onPageRender]
   );
 
   /**
@@ -232,13 +261,23 @@ function PdfViewer({
   }, [url, file, data]);
 
   /**
-   * Render the current page when document or page number changes
+   * Update scale from props when controlled externally
+   */
+  useEffect(() => {
+    if (scale !== state.currentScale) {
+      setState((prev) => ({ ...prev, currentScale: scale }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scale]);
+
+  /**
+   * Render the current page when document, page number, or scale changes
    */
   useEffect(() => {
     if (state.document && state.currentPage > 0) {
       renderPage(state.currentPage);
     }
-  }, [state.document, state.currentPage, scale, renderPage]);
+  }, [state.document, state.currentPage, state.currentScale, renderPage]);
 
   /**
    * Navigate to a specific page
@@ -320,6 +359,76 @@ function PdfViewer({
    * Check if we can navigate to previous page
    */
   const hasPreviousPage = state.currentPage > 1;
+
+  /**
+   * Set the zoom/scale level
+   */
+  const setScale = useCallback(
+    (newScale: number): void => {
+      // Clamp scale to min/max bounds
+      const clampedScale = Math.min(Math.max(newScale, minScale), maxScale);
+      // Round to 2 decimal places to avoid floating point issues
+      const roundedScale = Math.round(clampedScale * 100) / 100;
+
+      if (roundedScale !== state.currentScale) {
+        setState((prev) => ({ ...prev, currentScale: roundedScale }));
+
+        if (onScaleChange) {
+          onScaleChange(roundedScale);
+        }
+      }
+    },
+    [minScale, maxScale, state.currentScale, onScaleChange]
+  );
+
+  /**
+   * Zoom in by one step
+   */
+  const zoomIn = useCallback((): void => {
+    setScale(state.currentScale + zoomStep);
+  }, [setScale, state.currentScale, zoomStep]);
+
+  /**
+   * Zoom out by one step
+   */
+  const zoomOut = useCallback((): void => {
+    setScale(state.currentScale - zoomStep);
+  }, [setScale, state.currentScale, zoomStep]);
+
+  /**
+   * Reset zoom to 100%
+   */
+  const resetZoom = useCallback((): void => {
+    setScale(1.0);
+  }, [setScale]);
+
+  /**
+   * Handle zoom select change (dropdown)
+   */
+  const handleZoomSelectChange = useCallback(
+    (e: ChangeEvent<HTMLSelectElement>): void => {
+      const newScale = parseFloat(e.target.value);
+      if (!isNaN(newScale)) {
+        setScale(newScale);
+      }
+    },
+    [setScale]
+  );
+
+  /**
+   * Check if we can zoom in
+   */
+  const canZoomIn = state.currentScale < maxScale;
+
+  /**
+   * Check if we can zoom out
+   */
+  const canZoomOut = state.currentScale > minScale;
+
+  /**
+   * Format scale as percentage string
+   */
+  const scalePercentage = Math.round(state.currentScale * 100);
 
   // Build CSS class name
   const containerClassName = ['pdf-viewer', className].filter(Boolean).join(' ');
@@ -465,6 +574,69 @@ function PdfViewer({
         </div>
       )}
 
+      {/* Zoom controls */}
+      {showZoomControls && state.document && (
+        <div className="pdf-viewer-zoom-toolbar" data-testid="pdf-viewer-zoom-toolbar">
+          <button
+            type="button"
+            onClick={zoomOut}
+            disabled={!canZoomOut}
+            className="pdf-viewer-zoom-btn"
+            data-testid="pdf-viewer-zoom-out-btn"
+            aria-label="Zoom out"
+            title="Zoom out"
+          >
+            −
+          </button>
+
+          <select
+            value={state.currentScale}
+            onChange={handleZoomSelectChange}
+            className="pdf-viewer-zoom-select"
+            data-testid="pdf-viewer-zoom-select"
+            aria-label="Zoom level"
+            title="Select zoom level"
+          >
+            {ZOOM_PRESETS.map((preset) => (
+              <option key={preset} value={preset}>
+                {Math.round(preset * 100)}%
+              </option>
+            ))}
+            {!ZOOM_PRESETS.includes(state.currentScale as (typeof ZOOM_PRESETS)[number]) && (
+              <option value={state.currentScale}>{scalePercentage}%</option>
+            )}
+          </select>
+
+          <button
+            type="button"
+            onClick={zoomIn}
+            disabled={!canZoomIn}
+            className="pdf-viewer-zoom-btn"
+            data-testid="pdf-viewer-zoom-in-btn"
+            aria-label="Zoom in"
+            title="Zoom in"
+          >
+            +
+          </button>
+
+          <button
+            type="button"
+            onClick={resetZoom}
+            disabled={state.currentScale === 1.0}
+            className="pdf-viewer-zoom-reset-btn"
+            data-testid="pdf-viewer-zoom-reset-btn"
+            aria-label="Reset zoom to 100%"
+            title="Reset zoom to 100%"
+          >
+            Reset
+          </button>
+
+          <span className="pdf-viewer-zoom-display" data-testid="pdf-viewer-zoom-display">
+            {scalePercentage}%
+          </span>
+        </div>
+      )}
+
       {/* Hidden navigation controls exposed via data attributes for external access */}
       <div
         className="pdf-viewer-navigation"
@@ -496,13 +668,18 @@ function PdfViewer({
   );
 }
 
-// Export navigation methods type for external use
+// Export navigation and zoom methods type for external use
 export interface PdfViewerRef {
   goToPage: (pageNumber: number) => void;
   nextPage: () => void;
   previousPage: () => void;
   getCurrentPage: () => number;
   getTotalPages: () => number;
+  setScale: (scale: number) => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetZoom: () => void;
+  getCurrentScale: () => number;
 }
 
 export default PdfViewer;
