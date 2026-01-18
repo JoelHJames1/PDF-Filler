@@ -502,12 +502,12 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 - [x] Implement FileStorageService with saveFile, getFile, deleteFile methods
 - [x] Create Document model in MongoDB
 - [x] Implement document ownership enforcement
-- [ ] Create DocumentService with createDocument and getUserDocuments methods
+- [x] Create DocumentService with createDocument and getUserDocuments methods
 - [ ] Create DocumentVersion model (optional for versioning)
 
 ### PHASE 3 – PDF VIEWER (Frontend)
 
-- [ ] Integrate PDF.js library
+- [x] Integrate PDF.js library
 - [ ] Create PdfViewer component that renders pages to canvas
 - [ ] Implement page navigation (next/prev/go to page)
 - [ ] Implement zoom and scale support

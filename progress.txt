@@ -740,3 +740,42 @@
 - Frontend: 105 tests passing
 - Linting: Backend passes ESLint checks
 - Formatting: Backend passes Prettier checks
+
+## 2026-01-18: Integrate PDF.js library
+
+### Completed
+- Created frontend/src/lib directory for library integrations
+- Created PDF.js integration module (frontend/src/lib/pdfjs.ts) with:
+  - initializePdfJsWorker function: initializes PDF.js worker source from CDN
+    - Skips initialization in test environment
+    - Does not overwrite existing worker source
+    - Uses CDN URL with version number for production
+  - configurePdfJs function: allows custom worker source configuration
+  - getWorkerSrc function: returns current worker source URL
+  - isPdfJsInitialized function: checks if worker is configured
+  - getPdfJsVersion function: returns PDF.js version string
+  - loadPdfDocument function: loads PDF from URL, ArrayBuffer, or Uint8Array
+    - Supports additional options (password, cMapPacked, etc.)
+    - Returns PDFDocumentProxy promise
+  - loadPdfFromFile function: loads PDF from File object
+    - Reads file as ArrayBuffer and passes to loadPdfDocument
+    - Supports additional options
+  - Re-exports pdfjsLib and commonly used types (PDFDocumentProxy, PDFPageProxy, DocumentInitParameters)
+- Created lib index module (frontend/src/lib/index.ts) exporting all PDF.js functions and types
+- Created comprehensive tests (frontend/src/__tests__/pdfjs.test.ts):
+  - 43 test cases covering:
+    - initializePdfJsWorker: test environment skip, existing config preservation, CDN URL generation
+    - configurePdfJs: custom worker source, empty config, overwrite behavior
+    - getWorkerSrc: current source retrieval, empty string handling
+    - isPdfJsInitialized: true/false for various configurations
+    - getPdfJsVersion: version string retrieval
+    - loadPdfDocument: URL source, ArrayBuffer source, Uint8Array source, additional options, error handling, relative URLs
+    - loadPdfFromFile: File object loading, options passing, error handling, large files
+    - Module exports: all functions and types exported correctly
+    - Index exports: all re-exports working
+
+### Test Results
+- Backend: 314 tests passing
+- Frontend: 148 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks
