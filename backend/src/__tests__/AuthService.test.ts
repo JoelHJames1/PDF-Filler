@@ -1,6 +1,26 @@
+import mongoose from 'mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 import { AuthService, authService } from '../services/AuthService';
+import { User } from '../models/User';
+import { verifyToken } from '../middleware/auth';
 
 describe('AuthService', () => {
+  let mongoServer: MongoMemoryServer;
+
+  beforeAll(async () => {
+    mongoServer = await MongoMemoryServer.create();
+    const uri = mongoServer.getUri();
+    await mongoose.connect(uri);
+  });
+
+  afterAll(async () => {
+    await mongoose.disconnect();
+    await mongoServer.stop();
+  });
+
+  afterEach(async () => {
+    await User.deleteMany({});
+  });
   describe('hashPassword', () => {
     it('should hash a valid password', async () => {
       const service = new AuthService();
@@ -207,6 +227,295 @@ describe('AuthService', () => {
       const isMatch = await authService.verifyPassword(password, hashedPassword);
 
       expect(isMatch).toBe(true);
+    });
+  });
+
+  describe('registerUser', () => {
+    it('should register a new user with valid email and password', async () => {
+      const service = new AuthService();
+      const email = 'newuser@example.com';
+      const password = 'securePassword123';
+
+      const result = await service.registerUser(email, password);
+
+      expect(result.user.email).toBe(email);
+      expect(result.user.id).toBeDefined();
+      expect(result.user.createdAt).toBeInstanceOf(Date);
+      expect(result.token).toBeDefined();
+      expect(typeof result.token).toBe('string');
+    });
+
+    it('should store the user in the database', async () => {
+      const service = new AuthService();
+      const email = 'stored@example.com';
+      const password = 'securePassword123';
+
+      await service.registerUser(email, password);
+
+      const user = await User.findOne({ email });
+      expect(user).not.toBeNull();
+      expect(user?.email).toBe(email);
+    });
+
+    it('should hash the password before storing', async () => {
+      const service = new AuthService();
+      const email = 'hashed@example.com';
+      const password = 'securePassword123';
+
+      await service.registerUser(email, password);
+
+      const user = await User.findOne({ email });
+      expect(user?.passwordHash).not.toBe(password);
+      expect(user?.passwordHash).toMatch(/^\$2[aby]\$/);
+    });
+
+    it('should return a valid JWT token', async () => {
+      const service = new AuthService();
+      const email = 'tokenuser@example.com';
+      const password = 'securePassword123';
+
+      const result = await service.registerUser(email, password);
+
+      const decoded = verifyToken(result.token);
+      expect(decoded.email).toBe(email);
+      expect(decoded.userId).toBe(result.user.id);
+    });
+
+    it('should normalize email to lowercase', async () => {
+      const service = new AuthService();
+      const email = 'UPPERCASE@EXAMPLE.COM';
+      const password = 'securePassword123';
+
+      const result = await service.registerUser(email, password);
+
+      expect(result.user.email).toBe('uppercase@example.com');
+    });
+
+    it('should trim whitespace from email', async () => {
+      const service = new AuthService();
+      const email = '  trimmed@example.com  ';
+      const password = 'securePassword123';
+
+      const result = await service.registerUser(email, password);
+
+      expect(result.user.email).toBe('trimmed@example.com');
+    });
+
+    it('should throw error for empty email', async () => {
+      const service = new AuthService();
+
+      await expect(service.registerUser('', 'securePassword123')).rejects.toThrow(
+        'Email must be a non-empty string'
+      );
+    });
+
+    it('should throw error for null email', async () => {
+      const service = new AuthService();
+
+      await expect(
+        service.registerUser(null as unknown as string, 'securePassword123')
+      ).rejects.toThrow('Email must be a non-empty string');
+    });
+
+    it('should throw error for invalid email format', async () => {
+      const service = new AuthService();
+
+      await expect(service.registerUser('invalid-email', 'securePassword123')).rejects.toThrow(
+        'Please provide a valid email address'
+      );
+    });
+
+    it('should throw error for email without domain', async () => {
+      const service = new AuthService();
+
+      await expect(service.registerUser('test@', 'securePassword123')).rejects.toThrow(
+        'Please provide a valid email address'
+      );
+    });
+
+    it('should throw error for short password', async () => {
+      const service = new AuthService();
+
+      await expect(service.registerUser('test@example.com', 'short')).rejects.toThrow(
+        'Password must be at least 8 characters long'
+      );
+    });
+
+    it('should throw error for empty password', async () => {
+      const service = new AuthService();
+
+      await expect(service.registerUser('test@example.com', '')).rejects.toThrow(
+        'Password must be a non-empty string'
+      );
+    });
+
+    it('should throw error if email already registered', async () => {
+      const service = new AuthService();
+      const email = 'duplicate@example.com';
+      const password = 'securePassword123';
+
+      await service.registerUser(email, password);
+
+      await expect(service.registerUser(email, 'differentPassword123')).rejects.toThrow(
+        'Email already registered'
+      );
+    });
+
+    it('should throw error for duplicate email with different casing', async () => {
+      const service = new AuthService();
+
+      await service.registerUser('duplicate@example.com', 'securePassword123');
+
+      await expect(
+        service.registerUser('DUPLICATE@EXAMPLE.COM', 'differentPassword123')
+      ).rejects.toThrow('Email already registered');
+    });
+  });
+
+  describe('loginUser', () => {
+    const testEmail = 'login@example.com';
+    const testPassword = 'securePassword123';
+
+    beforeEach(async () => {
+      const service = new AuthService();
+      await service.registerUser(testEmail, testPassword);
+    });
+
+    it('should login with valid credentials', async () => {
+      const service = new AuthService();
+
+      const result = await service.loginUser(testEmail, testPassword);
+
+      expect(result.user.email).toBe(testEmail);
+      expect(result.user.id).toBeDefined();
+      expect(result.token).toBeDefined();
+    });
+
+    it('should return a valid JWT token on login', async () => {
+      const service = new AuthService();
+
+      const result = await service.loginUser(testEmail, testPassword);
+
+      const decoded = verifyToken(result.token);
+      expect(decoded.email).toBe(testEmail);
+      expect(decoded.userId).toBe(result.user.id);
+    });
+
+    it('should login with uppercase email', async () => {
+      const service = new AuthService();
+
+      const result = await service.loginUser('LOGIN@EXAMPLE.COM', testPassword);
+
+      expect(result.user.email).toBe(testEmail);
+    });
+
+    it('should login with whitespace-trimmed email', async () => {
+      const service = new AuthService();
+
+      const result = await service.loginUser('  login@example.com  ', testPassword);
+
+      expect(result.user.email).toBe(testEmail);
+    });
+
+    it('should throw error for non-existent email', async () => {
+      const service = new AuthService();
+
+      await expect(
+        service.loginUser('nonexistent@example.com', testPassword)
+      ).rejects.toThrow('Invalid email or password');
+    });
+
+    it('should throw error for wrong password', async () => {
+      const service = new AuthService();
+
+      await expect(service.loginUser(testEmail, 'wrongPassword123')).rejects.toThrow(
+        'Invalid email or password'
+      );
+    });
+
+    it('should throw error for empty email', async () => {
+      const service = new AuthService();
+
+      await expect(service.loginUser('', testPassword)).rejects.toThrow(
+        'Email must be a non-empty string'
+      );
+    });
+
+    it('should throw error for null email', async () => {
+      const service = new AuthService();
+
+      await expect(
+        service.loginUser(null as unknown as string, testPassword)
+      ).rejects.toThrow('Email must be a non-empty string');
+    });
+
+    it('should throw error for empty password', async () => {
+      const service = new AuthService();
+
+      await expect(service.loginUser(testEmail, '')).rejects.toThrow(
+        'Password must be a non-empty string'
+      );
+    });
+
+    it('should throw error for null password', async () => {
+      const service = new AuthService();
+
+      await expect(
+        service.loginUser(testEmail, null as unknown as string)
+      ).rejects.toThrow('Password must be a non-empty string');
+    });
+
+    it('should not reveal whether email exists for wrong password', async () => {
+      const service = new AuthService();
+
+      // Both should have the same generic error message
+      await expect(
+        service.loginUser('nonexistent@example.com', 'anyPassword123')
+      ).rejects.toThrow('Invalid email or password');
+
+      await expect(service.loginUser(testEmail, 'wrongPassword123')).rejects.toThrow(
+        'Invalid email or password'
+      );
+    });
+  });
+
+  describe('registerUser and loginUser integration', () => {
+    it('should allow login after registration', async () => {
+      const service = new AuthService();
+      const email = 'integration@example.com';
+      const password = 'securePassword123';
+
+      await service.registerUser(email, password);
+      const loginResult = await service.loginUser(email, password);
+
+      expect(loginResult.user.email).toBe(email);
+      expect(loginResult.token).toBeDefined();
+    });
+
+    it('should issue valid tokens for both register and login', async () => {
+      const service = new AuthService();
+      const email = 'tokens@example.com';
+      const password = 'securePassword123';
+
+      const registerResult = await service.registerUser(email, password);
+      const loginResult = await service.loginUser(email, password);
+
+      // Both tokens should be valid for the same user
+      const registerDecoded = verifyToken(registerResult.token);
+      const loginDecoded = verifyToken(loginResult.token);
+      expect(registerDecoded.userId).toBe(loginDecoded.userId);
+      expect(registerDecoded.email).toBe(loginDecoded.email);
+      expect(registerDecoded.email).toBe(email);
+    });
+
+    it('should use singleton for register and login', async () => {
+      const email = 'singleton@example.com';
+      const password = 'securePassword123';
+
+      await authService.registerUser(email, password);
+      const loginResult = await authService.loginUser(email, password);
+
+      expect(loginResult.user.email).toBe(email);
     });
   });
 });

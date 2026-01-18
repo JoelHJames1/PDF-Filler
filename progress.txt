@@ -214,3 +214,49 @@
 - Frontend: 2 tests passing
 - Linting: Both frontend and backend pass ESLint checks
 - Formatting: Both frontend and backend pass Prettier checks
+
+## 2026-01-18: Implement AuthService with registerUser and loginUser methods
+
+### Completed
+- Extended AuthService (backend/src/services/AuthService.ts) with:
+  - RegisterResult interface: contains user info (id, email, createdAt) and JWT token
+  - LoginResult interface: contains user info (id, email) and JWT token
+  - registerUser method: registers new users
+    - Validates email is non-empty string
+    - Normalizes email to lowercase and trims whitespace
+    - Validates email format with regex
+    - Checks for existing user to prevent duplicates
+    - Hashes password using existing hashPassword method
+    - Creates and saves User document to MongoDB
+    - Issues JWT token using issueToken from auth middleware
+    - Returns RegisterResult with user info and token
+  - loginUser method: authenticates existing users
+    - Validates email and password are non-empty strings
+    - Normalizes email to lowercase and trims whitespace
+    - Finds user by email in MongoDB
+    - Verifies password using existing verifyPassword method
+    - Issues JWT token on successful authentication
+    - Returns LoginResult with user info and token
+    - Uses generic error message to prevent user enumeration
+- Updated services index (backend/src/services/index.ts) to export new interfaces
+- Added comprehensive tests to AuthService.test.ts:
+  - 28 new test cases for registerUser and loginUser covering:
+    - Successful registration with valid credentials
+    - User storage in database verification
+    - Password hashing verification (not stored as plaintext)
+    - Valid JWT token generation and verification
+    - Email normalization (lowercase, trim whitespace)
+    - Input validation (empty/null email, invalid format, short password)
+    - Duplicate email prevention (same and different casing)
+    - Successful login with valid credentials
+    - JWT token verification on login
+    - Email case-insensitivity and whitespace handling on login
+    - Error handling for non-existent email and wrong password
+    - Security: generic error message for both invalid email and password
+    - Integration tests for register-then-login flow
+    - Singleton instance tests for register and login
+
+### Test Results
+- Backend: 99 tests passing (13 User + 6 env config + 50 AuthService + 30 auth middleware tests)
+- Frontend: 2 tests passing
+- Linting: Both frontend and backend pass ESLint checks
