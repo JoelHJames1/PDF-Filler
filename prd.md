@@ -501,7 +501,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 - [x] Create file upload endpoint for PDF and images
 - [x] Implement FileStorageService with saveFile, getFile, deleteFile methods
 - [x] Create Document model in MongoDB
-- [ ] Implement document ownership enforcement
+- [x] Implement document ownership enforcement
 - [ ] Create DocumentService with createDocument and getUserDocuments methods
 - [ ] Create DocumentVersion model (optional for versioning)
 

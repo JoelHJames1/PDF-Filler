@@ -5,3 +5,11 @@ export {
   SaveFileResult,
   AllowedFileType,
 } from './FileStorageService';
+export {
+  DocumentService,
+  documentService,
+  CreateDocumentInput,
+  UpdateDocumentInput,
+  DocumentData,
+  AddVersionInput,
+} from './DocumentService';

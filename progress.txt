@@ -685,3 +685,58 @@
 - Backend: 259 tests passing (13 User + 34 Document + 6 env config + 50 AuthService + 30 auth middleware + 41 authRoutes + 55 FileStorageService + 30 uploadRoutes)
 - Frontend: 105 tests passing
 - Linting: Backend passes ESLint checks
+
+## 2026-01-18: Implement document ownership enforcement
+
+### Completed
+- Created DocumentService (backend/src/services/DocumentService.ts) with:
+  - CreateDocumentInput interface for type-safe document creation input
+  - UpdateDocumentInput interface for type-safe document update input
+  - DocumentData interface for document data returned from service methods
+  - AddVersionInput interface for adding versions to documents
+  - createDocument method: creates new document records in MongoDB
+    - Validates ownerId (non-empty string, valid ObjectId format)
+    - Validates required fields (fileName, originalName, filePath, mimeType)
+    - Validates file size (non-negative number)
+    - Links document to owner via ownerId
+    - Returns DocumentData with id, ownerId, and all document fields
+  - getDocumentById method: retrieves document by ID with ownership verification
+    - Validates documentId and ownerId format
+    - Returns null if document not found
+    - Throws "Access denied" error if user doesn't own the document
+  - getDocumentsByOwner method: retrieves all documents for a specific user
+    - Returns documents sorted by uploadedAt descending (newest first)
+    - Returns empty array if no documents found
+    - Only returns documents owned by the specified user
+  - updateDocument method: updates document with ownership verification
+    - Supports updating fileName and pagesCount
+    - Returns null if document not found
+    - Throws "Access denied" error if user doesn't own the document
+  - deleteDocument method: deletes document with ownership verification
+    - Returns true if deleted, false if not found
+    - Throws "Access denied" error if user doesn't own the document
+  - addVersion method: adds new version to document with ownership verification
+    - Auto-increments version number based on existing versions
+    - Validates version input fields (fileName, filePath, size)
+    - Throws "Access denied" error if user doesn't own the document
+  - Exported singleton instance (documentService) for convenience
+- Updated services index (backend/src/services/index.ts) to export:
+  - DocumentService class
+  - documentService singleton instance
+  - CreateDocumentInput, UpdateDocumentInput, DocumentData, AddVersionInput interfaces
+- Created comprehensive tests (backend/src/__tests__/DocumentService.test.ts):
+  - 55 test cases covering:
+    - createDocument: valid input, optional pagesCount, database storage, validation errors
+    - getDocumentById: owner access, null for non-existent, ownership denial, validation errors
+    - getDocumentsByOwner: retrieve all, sorted results, empty array, cross-user isolation, validation errors
+    - updateDocument: fileName, pagesCount, multiple fields, null for non-existent, ownership denial, persistence, validation errors
+    - deleteDocument: successful deletion, false for non-existent, ownership denial with document preservation, validation errors
+    - addVersion: first version, version increment, optional changes, null for non-existent, ownership denial, validation errors, persistence
+    - singleton instance tests
+    - ownership enforcement integration tests (cross-user access prevention, owner full access)
+
+### Test Results
+- Backend: 314 tests passing (13 User + 34 Document + 6 env config + 50 AuthService + 30 auth middleware + 41 authRoutes + 55 FileStorageService + 30 uploadRoutes + 55 DocumentService)
+- Frontend: 105 tests passing
+- Linting: Backend passes ESLint checks
+- Formatting: Backend passes Prettier checks
