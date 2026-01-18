@@ -502,3 +502,46 @@
 - Frontend: 45 tests passing (2 App + 19 LoginPage + 24 RegisterPage)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Implement JWT storage (localStorage or cookie)
+
+### Completed
+- Created frontend/src/services directory for service modules
+- Created authStorage service (frontend/src/services/authStorage.ts) with:
+  - StoredUser interface: defines structure for persisted user data (id, email)
+  - storeToken function: stores JWT token in localStorage
+    - Validates token is non-empty string
+    - Throws Error for invalid input
+  - getToken function: retrieves JWT token from localStorage
+    - Returns token string or null if not found
+  - removeToken function: removes JWT token from localStorage
+  - hasToken function: checks if token exists in localStorage
+  - storeUser function: stores user data in localStorage as JSON
+    - Validates user object has required id and email strings
+    - Throws Error for invalid input
+  - getUser function: retrieves user data from localStorage
+    - Parses JSON and validates structure
+    - Returns StoredUser or null if not found/invalid
+  - removeUser function: removes user data from localStorage
+  - storeAuthData function: convenience method to store both token and user
+  - clearAuthData function: clears both token and user (logout)
+  - isAuthenticated function: checks if user has valid token and user data
+- Created services index (frontend/src/services/index.ts) exporting all functions and types
+- Created comprehensive tests (frontend/src/__tests__/authStorage.test.ts):
+  - 42 test cases covering:
+    - storeToken: valid storage, overwrite, empty/null/undefined/non-string validation
+    - getToken: retrieval, null when not found
+    - removeToken: removal, no-throw when not found
+    - hasToken: true when exists, false when not found
+    - storeUser: valid storage, overwrite, null/undefined/non-object/missing fields validation
+    - getUser: retrieval, null for missing/invalid JSON/missing fields/wrong types
+    - removeUser: removal, no-throw when not found
+    - storeAuthData: stores both, throws for invalid inputs
+    - clearAuthData: clears both, no-throw when empty
+    - isAuthenticated: true when both exist, false for missing token/user/invalid data
+
+### Test Results
+- Backend: 140 tests passing
+- Frontend: 87 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks

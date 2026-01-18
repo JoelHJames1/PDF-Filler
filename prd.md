@@ -493,7 +493,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 
 - [x] Create Login page component with form
 - [x] Create Register page component with form
-- [ ] Implement JWT storage (localStorage or cookie)
+- [x] Implement JWT storage (localStorage or cookie)
 - [ ] Create ProtectedRoute component for route guarding
 
 ### PHASE 2 – FILE STORAGE & DOCUMENT MODEL
