@@ -415,4 +415,123 @@ describe('Auth Routes', () => {
       });
     });
   });
+
+  describe('GET /api/auth/me', () => {
+    const testUser = {
+      email: 'test@example.com',
+      password: 'securePassword123',
+    };
+
+    let authToken: string;
+    let userId: string;
+
+    beforeEach(async () => {
+      // Register a user and get token before each test
+      const registerResponse = await request(app).post('/api/auth/register').send(testUser);
+      authToken = registerResponse.body.token;
+      userId = registerResponse.body.user.id;
+    });
+
+    describe('successful requests', () => {
+      it('should return current user data with valid token', async () => {
+        const response = await request(app)
+          .get('/api/auth/me')
+          .set('Authorization', `Bearer ${authToken}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.user).toBeDefined();
+        expect(response.body.user.id).toBe(userId);
+        expect(response.body.user.email).toBe(testUser.email);
+        expect(response.body.user.createdAt).toBeDefined();
+      });
+
+      it('should not expose password hash in response', async () => {
+        const response = await request(app)
+          .get('/api/auth/me')
+          .set('Authorization', `Bearer ${authToken}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.user.passwordHash).toBeUndefined();
+        expect(response.body.user.password).toBeUndefined();
+      });
+
+      it('should return fresh user data from database', async () => {
+        const response = await request(app)
+          .get('/api/auth/me')
+          .set('Authorization', `Bearer ${authToken}`);
+
+        expect(response.status).toBe(200);
+
+        // Verify user exists in database
+        const user = await User.findById(userId);
+        expect(user).toBeDefined();
+        expect(response.body.user.email).toBe(user?.email);
+      });
+    });
+
+    describe('authentication errors', () => {
+      it('should return 401 without Authorization header', async () => {
+        const response = await request(app).get('/api/auth/me');
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Authorization header is required');
+      });
+
+      it('should return 401 with invalid token', async () => {
+        const response = await request(app)
+          .get('/api/auth/me')
+          .set('Authorization', 'Bearer invalid-token');
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Invalid token');
+      });
+
+      it('should return 401 with malformed Authorization header', async () => {
+        const response = await request(app)
+          .get('/api/auth/me')
+          .set('Authorization', 'InvalidScheme token');
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Authorization header must use Bearer scheme');
+      });
+
+      it('should return 401 with empty Bearer token', async () => {
+        const response = await request(app).get('/api/auth/me').set('Authorization', 'Bearer ');
+
+        expect(response.status).toBe(401);
+        // Empty token after Bearer results in split not having 2 parts
+        expect(response.body.error).toBe('Authorization header must use Bearer scheme');
+      });
+
+      it('should return 404 when user no longer exists', async () => {
+        // Delete the user from database after getting token
+        await User.findByIdAndDelete(userId);
+
+        const response = await request(app)
+          .get('/api/auth/me')
+          .set('Authorization', `Bearer ${authToken}`);
+
+        expect(response.status).toBe(404);
+        expect(response.body.error).toBe('User not found');
+      });
+    });
+
+    describe('token expiration', () => {
+      it('should return 401 with expired token', async () => {
+        // Create a token that expires immediately using very short expiration
+        const { issueToken } = await import('../middleware/auth');
+        const expiredToken = issueToken(userId, testUser.email, { expiresIn: '1ms' });
+
+        // Wait for token to expire
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        const response = await request(app)
+          .get('/api/auth/me')
+          .set('Authorization', `Bearer ${expiredToken}`);
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Token has expired');
+      });
+    });
+  });
 });

@@ -1,1 +1,1 @@
-export { AuthService, authService, RegisterResult, LoginResult } from './AuthService';
+export { AuthService, authService, RegisterResult, LoginResult, UserData } from './AuthService';

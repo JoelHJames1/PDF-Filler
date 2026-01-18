@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { register, login } from '../controllers';
+import { register, login, getMe } from '../controllers';
+import { authenticateJWT } from '../middleware';
 
 const router = Router();
 
@@ -16,5 +17,12 @@ router.post('/register', register);
  * @access  Public
  */
 router.post('/login', login);
+
+/**
+ * @route   GET /api/auth/me
+ * @desc    Get current authenticated user
+ * @access  Private (requires JWT)
+ */
+router.get('/me', authenticateJWT, getMe);
 
 export default router;

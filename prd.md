@@ -484,10 +484,10 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 - [x] Implement password hashing with bcrypt in AuthService
 - [x] Create JWT issue and verify middleware
 - [x] Implement AuthService with registerUser and loginUser methods
-- [ ] Create protected route middleware (authenticateJWT)
-- [ ] Create POST /api/auth/register endpoint
+- [x] Create protected route middleware (authenticateJWT)
+- [x] Create POST /api/auth/register endpoint
 - [x] Create POST /api/auth/login endpoint
-- [ ] Create GET /api/auth/me endpoint
+- [x] Create GET /api/auth/me endpoint
 
 ### PHASE 1 – AUTH & USER SYSTEM (Frontend)
 

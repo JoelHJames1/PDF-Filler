@@ -348,3 +348,41 @@
 - Backend: 131 tests passing (13 User + 6 env config + 50 AuthService + 30 auth middleware + 32 authRoutes tests)
 - Frontend: 2 tests passing
 - Linting: Backend passes ESLint checks
+
+## 2026-01-18: Create GET /api/auth/me endpoint
+
+### Completed
+- Extended authController (backend/src/controllers/authController.ts) with:
+  - getMe function: handles GET /api/auth/me requests
+    - Uses authenticateJWT middleware for route protection
+    - Extracts user info from JWT payload attached by middleware
+    - Fetches fresh user data from database using getUserById
+    - Returns 200 with user info (id, email, createdAt)
+    - Returns 401 if user not authenticated
+    - Returns 404 if user no longer exists in database
+    - Returns 500 for unexpected server errors with logging
+- Extended AuthService (backend/src/services/AuthService.ts) with:
+  - UserData interface: defines structure for user data returned from getUserById
+  - getUserById method: retrieves user by ID from MongoDB
+    - Validates userId is non-empty string
+    - Returns UserData (id, email, createdAt) or null if not found
+- Updated authRoutes (backend/src/routes/authRoutes.ts) with:
+  - GET /me route mapped to getMe controller
+  - Applied authenticateJWT middleware for authentication
+- Updated services index to export UserData interface
+- Added comprehensive tests to authRoutes.test.ts:
+  - 9 new test cases for GET /api/auth/me covering:
+    - Successful request with valid token returns user data
+    - Password hash not exposed in response
+    - Fresh user data returned from database
+    - Missing Authorization header returns 401
+    - Invalid token returns 401
+    - Malformed Authorization header returns 401
+    - Empty Bearer token returns 401
+    - User deleted after token issued returns 404
+    - Expired token returns 401
+
+### Test Results
+- Backend: 140 tests passing (13 User + 6 env config + 50 AuthService + 30 auth middleware + 41 authRoutes tests)
+- Frontend: 2 tests passing
+- Linting: Backend passes ESLint checks

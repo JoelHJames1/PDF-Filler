@@ -33,6 +33,15 @@ export interface LoginResult {
 }
 
 /**
+ * User data returned from getUserById
+ */
+export interface UserData {
+  id: string;
+  email: string;
+  createdAt: Date;
+}
+
+/**
  * AuthService handles authentication operations including
  * password hashing and verification using bcrypt
  */
@@ -171,6 +180,29 @@ export class AuthService {
         email: user.email,
       },
       token,
+    };
+  }
+
+  /**
+   * Retrieves a user by their ID
+   * @param userId - The user's unique identifier
+   * @returns Promise resolving to UserData or null if not found
+   * @throws Error if userId is invalid
+   */
+  async getUserById(userId: string): Promise<UserData | null> {
+    if (!userId || typeof userId !== 'string') {
+      throw new Error('User ID must be a non-empty string');
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return null;
+    }
+
+    return {
+      id: user._id.toString(),
+      email: user.email,
+      createdAt: user.createdAt,
     };
   }
 }
