@@ -481,7 +481,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 ### PHASE 1 – AUTH & USER SYSTEM (Backend)
 
 - [x] Create User schema in MongoDB with email, passwordHash, createdAt fields
-- [ ] Implement password hashing with bcrypt in AuthService
+- [x] Implement password hashing with bcrypt in AuthService
 - [ ] Create JWT issue and verify middleware
 - [ ] Implement AuthService with registerUser and loginUser methods
 - [ ] Create protected route middleware (authenticateJWT)

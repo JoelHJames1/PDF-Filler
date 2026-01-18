@@ -139,3 +139,38 @@
 - Frontend: 2 tests passing
 - Linting: Both frontend and backend pass ESLint checks
 - Formatting: Both frontend and backend pass Prettier checks
+
+## 2026-01-18: Implement password hashing with bcrypt in AuthService
+
+### Completed
+- Created backend/src/services directory
+- Created AuthService (backend/src/services/AuthService.ts) with:
+  - Configurable salt rounds (default: 10)
+  - hashPassword method: hashes passwords using bcrypt with validation
+    - Validates password is non-empty string
+    - Enforces minimum 8 character length
+    - Returns bcrypt hash string
+  - verifyPassword method: compares plain password against hash
+    - Validates both password and hash are non-empty strings
+    - Uses bcrypt.compare for secure timing-safe comparison
+    - Returns boolean indicating match
+  - Exported singleton instance (authService) for convenience
+- Created services index (backend/src/services/index.ts)
+- Created comprehensive tests (backend/src/__tests__/AuthService.test.ts):
+  - 22 test cases covering:
+    - Valid password hashing
+    - Different hashes for same password (salt uniqueness)
+    - Empty/null/undefined password validation
+    - Minimum password length (8 chars) enforcement
+    - Long password handling
+    - Special characters and unicode support
+    - Custom salt rounds configuration
+    - Password verification (matching and non-matching)
+    - Cross-instance verification
+    - Singleton instance tests
+
+### Test Results
+- Backend: 41 tests passing (13 User + 6 env config + 22 AuthService tests)
+- Frontend: 2 tests passing
+- Linting: Both frontend and backend pass ESLint checks
+- Formatting: Both frontend and backend pass Prettier checks
