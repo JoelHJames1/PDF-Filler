@@ -545,3 +545,33 @@
 - Frontend: 87 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Create ProtectedRoute component for route guarding
+
+### Completed
+- Created frontend/src/components directory for reusable components
+- Created ProtectedRoute component (frontend/src/components/ProtectedRoute.tsx) with:
+  - ProtectedRouteProps interface with children and optional redirectTo props
+  - Uses React Router's Navigate component for redirects
+  - Uses useLocation hook to preserve original intended destination
+  - Checks authentication status via isAuthenticated from authStorage service
+  - Redirects unauthenticated users to /login by default (configurable via redirectTo prop)
+  - Passes location state for redirect after login functionality
+- Created components index (frontend/src/components/index.ts) exporting ProtectedRoute and its types
+- Created comprehensive tests (frontend/src/__tests__/ProtectedRoute.test.tsx):
+  - 18 test cases covering:
+    - Authenticated user rendering (children rendered, no redirect)
+    - Authentication check verification (isAuthenticated called)
+    - Nested and multiple children rendering
+    - Unauthenticated user redirect to /login by default
+    - Custom redirect path via redirectTo prop
+    - Children not rendered when unauthenticated
+    - Works with nested routes, dynamic routes, and query parameters
+    - Authentication state changes between mounts
+    - Edge cases: empty children, null children, trailing slashes
+
+### Test Results
+- Backend: 140 tests passing
+- Frontend: 105 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks
