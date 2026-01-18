@@ -1,0 +1,23 @@
+# Progress Log
+
+## 2026-01-18: Create User schema in MongoDB
+
+### Completed
+- Created backend directory structure with src/models and src/__tests__
+- Set up package.json with dependencies (mongoose, bcrypt, express, jest, etc.)
+- Created tsconfig.json for TypeScript configuration
+- Created jest.config.js for test configuration
+- Implemented User model (backend/src/models/User.ts) with:
+  - email field: unique, lowercase, trimmed, validated with regex
+  - passwordHash field: required string for storing bcrypt-hashed passwords
+  - createdAt field: auto-populated Date field
+- Created comprehensive tests (backend/src/__tests__/User.test.ts):
+  - User creation tests
+  - Email validation tests (format, lowercase, trim)
+  - Password hash requirement tests
+  - Unique email constraint tests
+  - Query tests
+
+### Test Results
+- 13 tests passing
+- All validation rules working correctly
