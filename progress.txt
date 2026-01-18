@@ -641,3 +641,47 @@
 - Frontend: 105 tests passing
 - Linting: Backend passes ESLint checks
 - Formatting: Backend passes Prettier checks
+
+## 2026-01-18: Create Document model in MongoDB
+
+### Completed
+- Created Document model (backend/src/models/Document.ts) with:
+  - IDocumentVersion interface: defines structure for document versions subdocument
+  - IDocument interface: defines structure for Document MongoDB document
+  - ownerId field: ObjectId reference to User, indexed for quick queries
+  - fileName field: trimmed string for stored file name
+  - originalName field: trimmed string for original uploaded file name
+  - filePath field: required string for file storage location
+  - size field: required number with non-negative validation
+  - mimeType field: required enum (application/pdf, image/jpeg, image/png, image/gif, image/webp)
+  - pagesCount field: optional number with non-negative validation
+  - uploadedAt field: auto-populated Date field
+  - versions field: array of IDocumentVersion subdocuments (defaults to empty)
+  - Compound index on (ownerId, uploadedAt) for efficient owner document queries
+- Created DocumentVersionSchema subdocument with:
+  - version field: required number, minimum 1
+  - fileName field: required trimmed string
+  - filePath field: required string
+  - size field: required number with non-negative validation
+  - timestamp field: auto-populated Date
+  - changes field: optional trimmed string for describing changes
+- Created models index (backend/src/models/index.ts) exporting User and Document models
+- Created comprehensive tests (backend/src/__tests__/Document.test.ts):
+  - 34 test cases covering:
+    - Document creation with valid fields
+    - Optional pagesCount support
+    - All supported MIME types (PDF, JPEG, PNG, GIF, WebP)
+    - Field trimming (fileName, originalName)
+    - Default uploadedAt timestamp
+    - Empty versions array initialization
+    - Validation (required fields, negative values, invalid MIME types)
+    - Versions subdocument validation
+    - Query operations (by ownerId, by id, sorted by uploadedAt)
+    - Ownership enforcement (cross-user document access prevention)
+    - Update operations (adding versions, updating fields)
+    - Delete operations (single and bulk)
+
+### Test Results
+- Backend: 259 tests passing (13 User + 34 Document + 6 env config + 50 AuthService + 30 auth middleware + 41 authRoutes + 55 FileStorageService + 30 uploadRoutes)
+- Frontend: 105 tests passing
+- Linting: Backend passes ESLint checks
