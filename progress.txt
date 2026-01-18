@@ -925,3 +925,51 @@
 - Frontend: 248 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Create PdfPageCanvas component
+
+### Completed
+- Created PdfPageCanvas component (frontend/src/components/PdfViewer/PdfPageCanvas.tsx) with:
+  - PdfPageCanvasProps interface: page, scale, callbacks, className, pageNumber, totalPages
+  - Receives PDFPageProxy object and renders it to canvas
+  - Internal state management for rendering and error states
+  - renderPage method: renders PDF page to canvas using PDF.js
+    - Gets viewport based on scale
+    - Sets canvas dimensions to match viewport
+    - Creates render context and calls page.render()
+    - Handles render task cancellation
+  - Cleanup of render tasks on unmount or page/scale changes
+  - Callbacks: onRenderStart, onRenderComplete, onRenderError
+  - Rendering indicator overlay while page is being rendered
+  - Error display with role="alert" for accessibility
+  - Canvas aria-label for screen readers
+  - Custom className support
+  - forwardRef with useImperativeHandle for external access:
+    - getCanvas(): returns the canvas element
+    - isRendering(): returns current rendering state
+    - getError(): returns current error state
+    - getDimensions(): returns canvas width and height
+    - rerender(): forces re-render of the page
+- Updated PdfViewer/index.ts to export PdfPageCanvas and its types
+- Updated components/index.ts to export PdfPageCanvas and its types
+- Created comprehensive tests (frontend/src/__tests__/PdfPageCanvas.test.tsx):
+  - 32 test cases covering:
+    - Rendering without page (no crash, shows canvas, no indicators)
+    - Rendering with page (viewport setup, scale usage, canvas dimensions)
+    - Callbacks (onRenderStart, onRenderComplete)
+    - Scale changes (re-renders, updates dimensions)
+    - Error handling (render failures, non-Error objects, cancelled renders)
+    - Rendering state (indicator shows/hides)
+    - Canvas context errors
+    - Accessibility (aria-label, role="alert")
+    - Custom className
+    - Cleanup (cancels render on unmount, page changes)
+    - Ref methods (getCanvas, isRendering, getError, getDimensions, rerender)
+    - Page changes (renders new page)
+    - Exports verification
+
+### Test Results
+- Backend: 314 tests passing
+- Frontend: 280 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer + 32 PdfPageCanvas)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks

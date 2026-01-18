@@ -3,3 +3,6 @@ export type { ProtectedRouteProps } from './ProtectedRoute';
 
 export { PdfViewer, ZOOM_PRESETS, MIN_SCALE, MAX_SCALE, ZOOM_STEP } from './PdfViewer';
 export type { PdfViewerProps, PdfViewerRef } from './PdfViewer';
+
+export { PdfPageCanvas } from './PdfViewer';
+export type { PdfPageCanvasProps, PdfPageCanvasRef } from './PdfViewer';

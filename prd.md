@@ -511,7 +511,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 - [x] Create PdfViewer component that renders pages to canvas
 - [x] Implement page navigation (next/prev/go to page)
 - [x] Implement zoom and scale support
-- [ ] Create PdfPageCanvas component
+- [x] Create PdfPageCanvas component
 - [ ] Create PdfPageOverlay component
 - [ ] Create usePdfLoader hook
 - [ ] Create usePdfRenderer hook
