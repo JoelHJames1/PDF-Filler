@@ -1,0 +1,54 @@
+# Progress Log
+
+## 2026-01-18: Created POST /api/auth/register endpoint
+
+### What was implemented:
+- Set up backend directory structure with Express.js and TypeScript
+- Created User model with email, username, passwordHash, and createdAt fields
+- Implemented AuthService with:
+  - registerUser method (creates user with hashed password, returns JWT)
+  - loginUser method (validates credentials, returns JWT)
+  - verifyToken method (validates JWT tokens)
+- Created authentication controller with validation:
+  - Email validation
+  - Username validation (3-30 chars, alphanumeric + underscore only)
+  - Password validation (min 8 chars, requires uppercase, lowercase, and number)
+- Created auth routes with POST /api/auth/register endpoint
+- Created JWT authentication middleware for protected routes
+
+### Files created:
+- backend/package.json - Dependencies and scripts
+- backend/tsconfig.json - TypeScript configuration
+- backend/.env.example - Environment variables template
+- backend/src/models/User.ts - User Mongoose model
+- backend/src/services/AuthService.ts - Authentication business logic
+- backend/src/middleware/auth.ts - JWT authentication middleware
+- backend/src/controllers/authController.ts - Request handlers with validation
+- backend/src/routes/auth.ts - Auth route definitions
+- backend/src/routes/index.ts - Route aggregator
+- backend/src/app.ts - Express app setup
+- backend/src/index.ts - Server entry point
+- backend/jest.config.js - Jest configuration
+- backend/src/test/setup.ts - Test setup with MongoDB memory server
+- backend/src/routes/auth.test.ts - Integration tests for register endpoint
+
+### Tests (15 passing):
+- Successful registration returns user and token
+- Creates user in database with hashed password
+- Normalizes email to lowercase
+- Rejects invalid email
+- Rejects short username
+- Rejects username with special characters
+- Rejects weak passwords (too short, missing uppercase/lowercase/number)
+- Rejects missing required fields
+- Rejects duplicate email
+- Rejects duplicate username
+- Rejects duplicate email case-insensitively
+- Returns valid JWT token
+
+### API endpoint:
+POST /api/auth/register
+- Request body: { email, username, password }
+- Success response (201): { message, user: { id, email, username }, token }
+- Validation error (400): { errors: [...] }
+- Duplicate user error (409): { error: "Email already registered" | "Username already taken" }
