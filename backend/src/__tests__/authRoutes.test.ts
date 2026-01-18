@@ -245,4 +245,174 @@ describe('Auth Routes', () => {
       });
     });
   });
+
+  describe('POST /api/auth/login', () => {
+    const testUser = {
+      email: 'test@example.com',
+      password: 'securePassword123',
+    };
+
+    beforeEach(async () => {
+      // Register a user before each login test
+      await request(app).post('/api/auth/register').send(testUser);
+    });
+
+    describe('successful login', () => {
+      it('should login with valid credentials', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: testUser.email,
+          password: testUser.password,
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body.message).toBe('Login successful');
+        expect(response.body.user).toBeDefined();
+        expect(response.body.user.email).toBe(testUser.email);
+        expect(response.body.user.id).toBeDefined();
+        expect(response.body.token).toBeDefined();
+      });
+
+      it('should return a valid JWT token', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: testUser.email,
+          password: testUser.password,
+        });
+
+        expect(response.status).toBe(200);
+
+        const decoded = verifyToken(response.body.token);
+        expect(decoded.email).toBe(testUser.email);
+        expect(decoded.userId).toBe(response.body.user.id);
+      });
+
+      it('should login with case-insensitive email', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: 'TEST@EXAMPLE.COM',
+          password: testUser.password,
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body.user.email).toBe('test@example.com');
+      });
+
+      it('should login with trimmed email', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: '  test@example.com  ',
+          password: testUser.password,
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body.user.email).toBe('test@example.com');
+      });
+
+      it('should not expose password hash in response', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: testUser.email,
+          password: testUser.password,
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body.user.passwordHash).toBeUndefined();
+        expect(response.body.user.password).toBeUndefined();
+      });
+    });
+
+    describe('validation errors', () => {
+      it('should return 400 when email is missing', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          password: testUser.password,
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toBe('Email is required');
+      });
+
+      it('should return 400 when password is missing', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: testUser.email,
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toBe('Password is required');
+      });
+
+      it('should return 400 when both email and password are missing', async () => {
+        const response = await request(app).post('/api/auth/login').send({});
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toBe('Email is required');
+      });
+
+      it('should return 400 for empty email string', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: '',
+          password: testUser.password,
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toBe('Email is required');
+      });
+
+      it('should return 400 for empty password string', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: testUser.email,
+          password: '',
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toBe('Password is required');
+      });
+    });
+
+    describe('authentication errors', () => {
+      it('should return 401 for non-existent email', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: 'nonexistent@example.com',
+          password: testUser.password,
+        });
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Invalid email or password');
+      });
+
+      it('should return 401 for wrong password', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+          email: testUser.email,
+          password: 'wrongPassword123',
+        });
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toBe('Invalid email or password');
+      });
+
+      it('should return same error for wrong email and wrong password (security)', async () => {
+        const wrongEmailResponse = await request(app).post('/api/auth/login').send({
+          email: 'wrong@example.com',
+          password: testUser.password,
+        });
+
+        const wrongPasswordResponse = await request(app).post('/api/auth/login').send({
+          email: testUser.email,
+          password: 'wrongPassword123',
+        });
+
+        expect(wrongEmailResponse.body.error).toBe(wrongPasswordResponse.body.error);
+        expect(wrongEmailResponse.body.error).toBe('Invalid email or password');
+      });
+    });
+
+    describe('content type handling', () => {
+      it('should accept application/json content type', async () => {
+        const response = await request(app)
+          .post('/api/auth/login')
+          .set('Content-Type', 'application/json')
+          .send({
+            email: testUser.email,
+            password: testUser.password,
+          });
+
+        expect(response.status).toBe(200);
+      });
+    });
+  });
 });

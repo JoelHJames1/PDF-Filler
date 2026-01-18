@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { register } from '../controllers';
+import { register, login } from '../controllers';
 
 const router = Router();
 
@@ -9,5 +9,12 @@ const router = Router();
  * @access  Public
  */
 router.post('/register', register);
+
+/**
+ * @route   POST /api/auth/login
+ * @desc    Authenticate user and return JWT
+ * @access  Public
+ */
+router.post('/login', login);
 
 export default router;

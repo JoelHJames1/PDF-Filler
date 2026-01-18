@@ -314,3 +314,37 @@
 - Frontend: 2 tests passing
 - Linting: Backend passes ESLint checks
 - Formatting: Backend passes Prettier checks
+
+## 2026-01-18: Create POST /api/auth/login endpoint
+
+### Completed
+- Extended authController (backend/src/controllers/authController.ts) with:
+  - LoginRequestBody interface for type-safe request body handling
+  - login function: handles POST /api/auth/login requests
+    - Validates required fields (email, password) returning 400 if missing
+    - Calls authService.loginUser to authenticate user
+    - Returns 200 with user info and JWT token on success
+    - Returns 401 for invalid credentials (Invalid email or password)
+    - Returns 400 for validation errors
+    - Returns 500 for unexpected server errors with logging
+- Updated authRoutes (backend/src/routes/authRoutes.ts) with:
+  - POST /login route mapped to login controller
+- Added comprehensive tests to authRoutes.test.ts:
+  - 14 new test cases for POST /api/auth/login covering:
+    - Successful login with valid credentials
+    - Valid JWT token returned and verified
+    - Case-insensitive email handling
+    - Trimmed email handling
+    - Password hash not exposed in response
+    - Missing email returns 400
+    - Missing password returns 400
+    - Empty email/password returns 400
+    - Non-existent email returns 401
+    - Wrong password returns 401
+    - Security: generic error message for both invalid email and password
+    - Content-type application/json handling
+
+### Test Results
+- Backend: 131 tests passing (13 User + 6 env config + 50 AuthService + 30 auth middleware + 32 authRoutes tests)
+- Frontend: 2 tests passing
+- Linting: Backend passes ESLint checks
