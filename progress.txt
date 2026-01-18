@@ -103,3 +103,39 @@
 - Backend: 13 tests passing
 - Frontend: 2 tests passing
 - Linting: Both frontend and backend pass ESLint checks
+
+## 2026-01-18: Create environment variables configuration (.env files)
+
+### Completed
+- Created backend/.env.example with template variables:
+  - NODE_ENV: Environment mode (development/production/test)
+  - PORT: Server port (default: 3000)
+  - MONGODB_URI: MongoDB connection string
+  - JWT_SECRET: Secret key for JWT signing
+  - JWT_EXPIRES_IN: JWT expiration time (default: 2h)
+  - UPLOAD_DIR: Directory for file uploads (default: ./uploads)
+  - MAX_FILE_SIZE: Maximum file size in bytes (default: 50MB)
+- Created frontend/.env.example with template variables:
+  - VITE_API_URL: Backend API URL (Vite uses VITE_ prefix)
+- Created backend/src/config/env.ts with:
+  - dotenv integration to load .env files
+  - Type-safe EnvConfig interface
+  - getEnvVariable helper for string variables with optional defaults
+  - getEnvNumber helper for numeric variables with validation
+  - validateEnv function that validates all required variables
+  - Test environment defaults for easier testing
+  - Exported env object for use throughout the application
+- Created backend/src/config/index.ts as module entry point
+- Created backend/src/__tests__/env.test.ts with comprehensive tests:
+  - Test default values in test environment
+  - Test custom environment variable overrides
+  - Test error for missing required variables in production
+  - Test error for invalid PORT number
+  - Test error for invalid MAX_FILE_SIZE number
+  - Test default NODE_ENV to development
+
+### Test Results
+- Backend: 19 tests passing (13 User + 6 env config tests)
+- Frontend: 2 tests passing
+- Linting: Both frontend and backend pass ESLint checks
+- Formatting: Both frontend and backend pass Prettier checks
