@@ -529,8 +529,8 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 
 ### PHASE 4 – COORDINATE CONVERSION
 
-- [ ] Create CoordinateUtil with domToPdf function (x, y, pageHeight, scale)
-- [ ] Implement coordinate conversion formula: pdfY = pageHeight - (domY + height)
+- [x] Create CoordinateUtil with domToPdf function (x, y, pageHeight, scale)
+- [x] Implement coordinate conversion formula: pdfY = pageHeight - (domY + height)
 
 ### PHASE 4 – PDF EDIT ENGINE (Backend)
 

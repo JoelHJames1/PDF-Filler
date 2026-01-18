@@ -1118,3 +1118,53 @@
 - Backend: 314 tests passing
 - Frontend: 439 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer + 32 PdfPageCanvas + 71 PdfPageOverlay + 39 usePdfLoader + 49 usePdfRenderer)
 - Linting: Frontend passes ESLint checks
+
+## 2026-01-18: Create CoordinateUtil with domToPdf function
+
+### Completed
+- Created CoordinateUtil utility class (backend/src/utils/CoordinateUtil.ts) with:
+  - DomCoordinates interface: defines DOM coordinate structure (x, y, width, height)
+  - PdfCoordinates interface: defines PDF coordinate structure (x, y, width, height)
+  - CoordinateConversionOptions interface: defines conversion options (pageHeight, scale)
+  - domToPdf method: converts DOM coordinates to PDF coordinates
+    - Validates all inputs (x, y, pageHeight, scale, width, height)
+    - Implements formula: pdfY = pageHeight - (domY / scale) - (height / scale)
+    - Handles scale factor for zoom functionality
+    - Rounds coordinates to 2 decimal places for precision
+    - Supports optional width and height conversion
+  - pdfToDom method: converts PDF coordinates to DOM coordinates (inverse operation)
+    - Validates all inputs
+    - Implements inverse formula for round-trip conversion
+    - Handles scale factor and rounding
+  - isWithinBounds method: validates if coordinates are within page bounds
+    - Checks x, y, width, height against page dimensions
+    - Validates page dimensions (positive finite numbers)
+  - clampToBounds method: clamps coordinates to be within page bounds
+    - Clamps x and y to valid range
+    - Reduces width/height if they exceed available space
+    - Returns clamped coordinates with rounding
+- Created utils index (backend/src/utils/index.ts) exporting CoordinateUtil and types
+- Created comprehensive tests (backend/src/__tests__/CoordinateUtil.test.ts):
+  - 61 test cases covering:
+    - domToPdf: basic conversion, width/height support, scale factors, coordinate formula
+    - Rounding to 2 decimal places for all coordinates
+    - Validation for all inputs (NaN, Infinity, negative, zero values)
+    - Edge cases (very large coordinates, very small/large scale factors)
+    - pdfToDom: basic conversion, inverse operations
+    - Round-trip conversions (DOM->PDF->DOM and PDF->DOM->PDF)
+    - isWithinBounds: within/out of bounds checks, negative coords, exact bounds
+    - clampToBounds: clamping x/y/width/height, no modification when already valid
+    - All validation error messages
+
+### Test Results
+- Backend: 375 tests passing (314 previous + 61 CoordinateUtil tests)
+- Linting: Backend passes ESLint checks
+
+### Notes
+- CoordinateUtil is a foundational utility needed for the PDF editor overlay system
+- DOM coordinates use top-left origin (0,0), Y increases downward
+- PDF coordinates use bottom-left origin (0,0), Y increases upward
+- Scale factor handles zoom functionality (scaled pixels to PDF points conversion)
+- The formula pdfY = pageHeight - domY - height correctly positions elements accounting for height
+- Round-trip conversions maintain accuracy for seamless coordinate transformation
+- Both domToPdf and pdfToDom methods ensure precise coordinate mapping between systems
