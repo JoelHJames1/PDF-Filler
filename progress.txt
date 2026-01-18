@@ -1071,3 +1071,50 @@
 - Frontend: 390 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer + 32 PdfPageCanvas + 71 PdfPageOverlay + 39 usePdfLoader)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Create usePdfRenderer hook
+
+### Completed
+- Created usePdfRenderer hook (frontend/src/hooks/usePdfRenderer.ts) with:
+  - UsePdfRendererOptions interface: scale, callbacks for page/render events
+  - PdfRendererState interface: page, isLoadingPage, isRendering, error, width, height
+  - UsePdfRendererResult interface: extends state with renderToCanvas, reloadPage, getViewport, cancelRender
+  - Support for fetching pages from PDFDocumentProxy
+  - Page number validation and clamping (min 1, max totalPages)
+  - Scale support with automatic dimension updates
+  - renderToCanvas method: renders page to canvas element
+    - Sets canvas dimensions to viewport size
+    - Handles render context creation and page.render() call
+    - Manages render task cancellation
+  - cancelRender method: cancels ongoing render tasks
+  - reloadPage method: re-fetches current page from document
+  - getViewport method: returns current viewport dimensions
+  - Callbacks: onPageLoad, onPageError, onRenderStart, onRenderComplete, onRenderError
+  - Error handling for page loading and rendering failures
+  - RenderingCancelledException handling (ignored, not treated as error)
+  - Cleanup on unmount (cancels render tasks)
+  - isMountedRef pattern to prevent state updates after unmount
+- Updated hooks index (frontend/src/hooks/index.ts) to export:
+  - usePdfRenderer hook
+  - UsePdfRendererOptions, PdfRendererState, UsePdfRendererResult interfaces
+- Created comprehensive tests (frontend/src/__tests__/usePdfRenderer.test.ts):
+  - 49 test cases covering:
+    - Initial state (null document, loading state, function availability)
+    - Page loading (success, dimensions, callbacks, errors, non-Error handling)
+    - Page number validation (clamping to min 1, max totalPages)
+    - Page changes (page number change, document change, document removal)
+    - Scale (default 1.0, custom scale, dimension updates on scale change)
+    - renderToCanvas (canvas rendering, dimensions, isRendering state, callbacks)
+    - Error handling (no page, canvas context error, render failure, non-Error values)
+    - RenderingCancelledException handling (ignored)
+    - cancelRender (cancels task, no-throw when no render)
+    - reloadPage (reload, callbacks)
+    - getViewport (null when no page, dimensions when loaded, scaled dimensions)
+    - Cleanup (cancel on unmount, cancel on document change, unmount during load)
+    - Callback stability (no reload on callback changes)
+    - Export verification (all types and hook from index)
+
+### Test Results
+- Backend: 314 tests passing
+- Frontend: 439 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer + 32 PdfPageCanvas + 71 PdfPageOverlay + 39 usePdfLoader + 49 usePdfRenderer)
+- Linting: Frontend passes ESLint checks

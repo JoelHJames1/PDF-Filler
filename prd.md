@@ -514,7 +514,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 - [x] Create PdfPageCanvas component
 - [x] Create PdfPageOverlay component
 - [x] Create usePdfLoader hook
-- [ ] Create usePdfRenderer hook
+- [x] Create usePdfRenderer hook
 
 ### PHASE 4 – PDF EDITOR OVERLAY SYSTEM (Frontend)
 
