@@ -260,3 +260,57 @@
 - Backend: 99 tests passing (13 User + 6 env config + 50 AuthService + 30 auth middleware tests)
 - Frontend: 2 tests passing
 - Linting: Both frontend and backend pass ESLint checks
+
+## 2026-01-18: Create POST /api/auth/register endpoint
+
+### Completed
+- Created backend/src/controllers directory
+- Created authController (backend/src/controllers/authController.ts) with:
+  - RegisterRequestBody interface for type-safe request body handling
+  - register function: handles POST /api/auth/register requests
+    - Validates required fields (email, password) returning 400 if missing
+    - Calls authService.registerUser to process registration
+    - Returns 201 with user info and JWT token on success
+    - Returns 409 for duplicate email (Email already registered)
+    - Returns 400 for validation errors (invalid email format, short password)
+    - Returns 500 for unexpected server errors with logging
+- Created controllers index (backend/src/controllers/index.ts)
+- Created backend/src/routes directory
+- Created authRoutes (backend/src/routes/authRoutes.ts) with:
+  - Express Router configuration
+  - POST /register route mapped to register controller
+- Created routes index (backend/src/routes/index.ts) with:
+  - Main router aggregating all route modules
+  - /auth prefix for authentication routes
+- Created Express app setup (backend/src/app.ts) with:
+  - createApp factory function for testability
+  - JSON body parser middleware
+  - URL-encoded body parser middleware
+  - API routes mounted at /api prefix
+  - Health check endpoint at /health
+  - 404 handler for unmatched routes
+  - Global error handler for uncaught exceptions
+- Added supertest and @types/supertest as dev dependencies for HTTP testing
+- Created comprehensive tests (backend/src/__tests__/authRoutes.test.ts):
+  - 18 test cases covering:
+    - Successful registration with valid credentials
+    - Valid JWT token returned and verified
+    - User storage in database verification
+    - Password hashing verification (not stored as plaintext)
+    - Email normalization (lowercase, trim whitespace)
+    - Password hash not exposed in response
+    - Missing email returns 400
+    - Missing password returns 400
+    - Empty email/password returns 400
+    - Invalid email format returns 400
+    - Email without domain returns 400
+    - Short password returns 400
+    - Duplicate email returns 409
+    - Case-insensitive duplicate detection
+    - Content-type application/json handling
+
+### Test Results
+- Backend: 117 tests passing (13 User + 6 env config + 50 AuthService + 30 auth middleware + 18 authRoutes tests)
+- Frontend: 2 tests passing
+- Linting: Backend passes ESLint checks
+- Formatting: Backend passes Prettier checks

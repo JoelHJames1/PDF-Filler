@@ -420,9 +420,9 @@ describe('AuthService', () => {
     it('should throw error for non-existent email', async () => {
       const service = new AuthService();
 
-      await expect(
-        service.loginUser('nonexistent@example.com', testPassword)
-      ).rejects.toThrow('Invalid email or password');
+      await expect(service.loginUser('nonexistent@example.com', testPassword)).rejects.toThrow(
+        'Invalid email or password'
+      );
     });
 
     it('should throw error for wrong password', async () => {
@@ -444,9 +444,9 @@ describe('AuthService', () => {
     it('should throw error for null email', async () => {
       const service = new AuthService();
 
-      await expect(
-        service.loginUser(null as unknown as string, testPassword)
-      ).rejects.toThrow('Email must be a non-empty string');
+      await expect(service.loginUser(null as unknown as string, testPassword)).rejects.toThrow(
+        'Email must be a non-empty string'
+      );
     });
 
     it('should throw error for empty password', async () => {
@@ -460,18 +460,18 @@ describe('AuthService', () => {
     it('should throw error for null password', async () => {
       const service = new AuthService();
 
-      await expect(
-        service.loginUser(testEmail, null as unknown as string)
-      ).rejects.toThrow('Password must be a non-empty string');
+      await expect(service.loginUser(testEmail, null as unknown as string)).rejects.toThrow(
+        'Password must be a non-empty string'
+      );
     });
 
     it('should not reveal whether email exists for wrong password', async () => {
       const service = new AuthService();
 
       // Both should have the same generic error message
-      await expect(
-        service.loginUser('nonexistent@example.com', 'anyPassword123')
-      ).rejects.toThrow('Invalid email or password');
+      await expect(service.loginUser('nonexistent@example.com', 'anyPassword123')).rejects.toThrow(
+        'Invalid email or password'
+      );
 
       await expect(service.loginUser(testEmail, 'wrongPassword123')).rejects.toThrow(
         'Invalid email or password'
