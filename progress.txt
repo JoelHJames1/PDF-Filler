@@ -174,3 +174,43 @@
 - Frontend: 2 tests passing
 - Linting: Both frontend and backend pass ESLint checks
 - Formatting: Both frontend and backend pass Prettier checks
+
+## 2026-01-18: Create JWT issue and verify middleware
+
+### Completed
+- Created backend/src/middleware directory
+- Created auth middleware (backend/src/middleware/auth.ts) with:
+  - JwtUserPayload interface: extends JwtPayload with userId and email
+  - AuthenticatedRequest interface: extends Express Request with optional user property
+  - TokenOptions interface: allows custom expiresIn configuration
+  - issueToken function: creates signed JWT tokens
+    - Validates userId and email are non-empty strings
+    - Uses configurable expiration (defaults to env.jwtExpiresIn)
+    - Returns signed JWT string
+  - verifyToken function: validates and decodes JWT tokens
+    - Validates token is non-empty string
+    - Uses jsonwebtoken.verify with env.jwtSecret
+    - Returns decoded JwtUserPayload
+  - authenticateJWT middleware: protects routes with JWT authentication
+    - Extracts token from Authorization header (Bearer scheme)
+    - Returns 401 for missing/invalid/expired tokens
+    - Attaches decoded user payload to req.user
+    - Handles TokenExpiredError and JsonWebTokenError specifically
+- Created middleware index (backend/src/middleware/index.ts) exporting all types and functions
+- Created comprehensive tests (backend/src/__tests__/auth.middleware.test.ts):
+  - 30 test cases covering:
+    - Token issuance with valid inputs
+    - Token payload verification (userId, email, exp, iat)
+    - Custom expiration time configuration
+    - Input validation for empty/null/undefined userId and email
+    - Token verification for valid tokens
+    - Error handling for invalid/tampered/expired tokens
+    - Middleware authentication flow (valid token attaches user)
+    - Middleware rejection (missing header, wrong scheme, invalid token, expired token)
+    - Integration tests for round-trip token operations
+
+### Test Results
+- Backend: 71 tests passing (13 User + 6 env config + 22 AuthService + 30 auth middleware tests)
+- Frontend: 2 tests passing
+- Linting: Both frontend and backend pass ESLint checks
+- Formatting: Both frontend and backend pass Prettier checks

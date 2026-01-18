@@ -482,7 +482,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 
 - [x] Create User schema in MongoDB with email, passwordHash, createdAt fields
 - [x] Implement password hashing with bcrypt in AuthService
-- [ ] Create JWT issue and verify middleware
+- [x] Create JWT issue and verify middleware
 - [ ] Implement AuthService with registerUser and loginUser methods
 - [ ] Create protected route middleware (authenticateJWT)
 - [ ] Create POST /api/auth/register endpoint
