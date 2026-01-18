@@ -476,7 +476,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 - [x] Configure ESLint and Prettier for frontend and backend
 - [x] Setup TypeScript for both frontend and backend
 - [x] Create environment variables configuration (.env files)
-- [ ] Setup basic CI pipeline (build + test)
+- [x] Setup basic CI pipeline (build + test)
 
 ### PHASE 1 – AUTH & USER SYSTEM (Backend)
 

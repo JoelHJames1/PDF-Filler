@@ -386,3 +386,34 @@
 - Backend: 140 tests passing (13 User + 6 env config + 50 AuthService + 30 auth middleware + 41 authRoutes tests)
 - Frontend: 2 tests passing
 - Linting: Backend passes ESLint checks
+
+## 2026-01-18: Setup basic CI pipeline (build + test)
+
+### Completed
+- Created .github/workflows directory structure
+- Created CI workflow file (.github/workflows/ci.yml) with:
+  - Triggers on push and pull_request to main/master branches
+  - Backend job:
+    - MongoDB service container (mongo:7) for integration tests
+    - Node.js 20 setup with npm caching
+    - Dependencies installation (npm ci)
+    - Linting check (npm run lint)
+    - Formatting check (npm run format:check)
+    - Test execution with test environment variables
+    - TypeScript build verification (npm run build)
+  - Frontend job:
+    - Node.js 20 setup with npm caching
+    - Dependencies installation (npm ci)
+    - Linting check (npm run lint)
+    - Formatting check (npm run format:check)
+    - Test execution (npm test)
+    - Production build verification (npm run build)
+- Both jobs run in parallel for faster CI execution
+- Verified all steps pass locally before committing
+
+### Test Results
+- Backend: 140 tests passing
+- Frontend: 2 tests passing
+- Linting: Both frontend and backend pass ESLint checks
+- Formatting: Both frontend and backend pass Prettier checks
+- Build: Both frontend and backend compile successfully
