@@ -1028,3 +1028,46 @@
 - Frontend: 351 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer + 32 PdfPageCanvas + 71 PdfPageOverlay)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Create usePdfLoader hook
+
+### Completed
+- Created frontend/src/hooks directory for custom React hooks
+- Created usePdfLoader hook (frontend/src/hooks/usePdfLoader.ts) with:
+  - PdfSource interface: defines source types (url, file, data)
+  - UsePdfLoaderOptions interface: optional callbacks (onLoad, onError)
+  - PdfLoaderState interface: defines hook state (document, isLoading, error, totalPages)
+  - UsePdfLoaderResult interface: extends state with reload function and hasSource flag
+  - Support for loading PDF from URL using loadPdfDocument
+  - Support for loading PDF from File object using loadPdfFromFile
+  - Support for loading PDF from raw data (ArrayBuffer/Uint8Array)
+  - Source priority: file > url > data (same as PdfViewer)
+  - Loading state management with isLoading flag
+  - Error state management with Error object
+  - Total pages count from loaded document
+  - hasSource computed flag for UI conditions
+  - reload function for manual document refresh
+  - Automatic cleanup on unmount (document.destroy())
+  - Cleanup of previous document when source changes
+  - Safe handling of unmount during async loading
+  - Callbacks triggered on load success and error
+- Created hooks index (frontend/src/hooks/index.ts) exporting all types and hook
+- Created comprehensive tests (frontend/src/__tests__/usePdfLoader.test.ts):
+  - 39 test cases covering:
+    - Initial state (no source, hasSource for url/file/data)
+    - Loading from URL (loading state, success, callbacks, error handling)
+    - Loading from File (success, callbacks, error handling)
+    - Loading from data (ArrayBuffer, Uint8Array, callbacks)
+    - Source priority (file > url > data)
+    - Source changes (url change, file change, source removal)
+    - Reload function (existence, reload calls, callbacks, errors, no source)
+    - Cleanup (unmount during loading, document destruction on source change)
+    - Callback stability (no reload on callback changes)
+    - TotalPages (from document, zero when no doc, zero on error)
+    - Export verification (all types and hook from index)
+
+### Test Results
+- Backend: 314 tests passing
+- Frontend: 390 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 100 PdfViewer + 32 PdfPageCanvas + 71 PdfPageOverlay + 39 usePdfLoader)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks
