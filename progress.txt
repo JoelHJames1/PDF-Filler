@@ -1,0 +1,41 @@
+# Progress Log
+
+## 2026-01-18: Implemented POST /api/auth/login endpoint
+
+### What was done:
+- Created backend project structure (package.json, tsconfig.json, jest.config.js)
+- Implemented User model with Mongoose schema (email, username, passwordHash, createdAt)
+- Implemented AuthService with:
+  - registerUser() method for user registration
+  - loginUser() method for user authentication using bcrypt password comparison
+  - generateToken() method for JWT token generation
+  - verifyToken() method for token validation
+- Implemented JWT authentication middleware (authenticateJWT)
+- Created auth controller with login and register handlers
+- Set up auth routes at /api/auth/login and /api/auth/register
+- Created Express app entry point with MongoDB connection
+
+### Tests written:
+- 7 test cases for POST /api/auth/login endpoint:
+  - Login with valid credentials returns 200 + token + user info
+  - Login with invalid email returns 401
+  - Login with invalid password returns 401
+  - Login with missing email returns 400
+  - Login with missing password returns 400
+  - Login with empty body returns 400
+  - Token returned is valid JWT format (3 parts separated by dots)
+
+### Files created:
+- backend/package.json
+- backend/tsconfig.json
+- backend/jest.config.js
+- backend/.env.example
+- backend/src/index.ts
+- backend/src/models/User.ts
+- backend/src/services/AuthService.ts
+- backend/src/middleware/auth.ts
+- backend/src/controllers/authController.ts
+- backend/src/routes/authRoutes.ts
+- backend/src/test/setup.ts
+- backend/src/test/app.ts
+- backend/src/controllers/authController.test.ts
