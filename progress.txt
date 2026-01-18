@@ -1,0 +1,45 @@
+## Progress Log
+
+### 2026-01-18: Create Register page component with form
+
+**Completed:**
+- Set up React frontend with Vite and TypeScript
+- Installed dependencies: react-router-dom, testing libraries (vitest, @testing-library/react, @testing-library/user-event, @testing-library/jest-dom)
+- Created Register page component (frontend/src/pages/Register.tsx) with:
+  - Email, username, password, and confirm password fields
+  - Client-side form validation (required fields, email format, username constraints, password length, password matching)
+  - Loading state during form submission
+  - Error handling and display
+  - Success state showing confirmation message
+  - JWT token storage in localStorage on successful registration
+  - Link to login page
+  - Accessible form with proper aria attributes
+  - CSS styling (frontend/src/pages/Register.css)
+- Created auth API module (frontend/src/api/auth.ts) with register function
+- Configured vitest for testing (frontend/vitest.config.ts)
+- Wrote comprehensive tests (frontend/src/pages/Register.test.tsx) with 15 test cases covering:
+  - Form rendering
+  - Required field validation
+  - Email format validation
+  - Username constraints validation
+  - Password length validation
+  - Password confirmation matching
+  - Error clearing on input
+  - Successful form submission
+  - Token storage on success
+  - Success message display
+  - Error handling for API failures
+  - Loading state behavior
+  - Accessibility attributes
+- Updated App.tsx to include routing with Register page
+
+**Files created/modified:**
+- frontend/ (new Vite React TypeScript app)
+- frontend/src/pages/Register.tsx
+- frontend/src/pages/Register.css
+- frontend/src/pages/Register.test.tsx
+- frontend/src/api/auth.ts
+- frontend/src/test/setup.ts
+- frontend/src/App.tsx (updated with routing)
+- frontend/vitest.config.ts
+- frontend/package.json (added test scripts)
