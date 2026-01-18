@@ -508,7 +508,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 ### PHASE 3 – PDF VIEWER (Frontend)
 
 - [x] Integrate PDF.js library
-- [ ] Create PdfViewer component that renders pages to canvas
+- [x] Create PdfViewer component that renders pages to canvas
 - [ ] Implement page navigation (next/prev/go to page)
 - [ ] Implement zoom and scale support
 - [ ] Create PdfPageCanvas component

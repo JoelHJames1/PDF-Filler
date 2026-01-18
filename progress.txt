@@ -779,3 +779,50 @@
 - Frontend: 148 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Create PdfViewer component that renders pages to canvas
+
+### Completed
+- Created frontend/src/components/PdfViewer directory structure
+- Created PdfViewer component (frontend/src/components/PdfViewer/PdfViewer.tsx) with:
+  - PdfViewerProps interface: url, file, data, initialPage, scale, callbacks, className, showPageInfo
+  - Support for loading PDF from URL, File object, or raw data (ArrayBuffer/Uint8Array)
+  - Canvas-based rendering using PDF.js library
+  - Page navigation methods: goToPage, nextPage, previousPage
+  - Loading state management with loading indicator
+  - Error state management with error display (role="alert" for accessibility)
+  - Page info display showing current page and total pages
+  - Scale support for zoom functionality
+  - Callbacks: onDocumentLoad, onDocumentError, onPageChange, onPageRender
+  - Cleanup of PDF document on unmount
+  - Navigation data attributes for external access to state
+  - Accessible canvas with aria-label
+- Created PdfViewer.css with styling for:
+  - Container with dark background for PDF viewing
+  - Canvas styling with shadow and white background
+  - Loading, error, and rendering overlay indicators
+  - Page info display styling
+- Created index.ts for PdfViewer exports
+- Updated components/index.ts to export PdfViewer and its types
+- Created comprehensive tests (frontend/src/__tests__/PdfViewer.test.tsx):
+  - 40 test cases covering:
+    - Rendering without source (no crash, shows message, renders canvas)
+    - Loading from URL (loading state, API call, callbacks, error handling)
+    - Loading from File (API call, loading state, callbacks)
+    - Loading from data (ArrayBuffer and Uint8Array support)
+    - Page rendering (initial page, clamping, scale, callbacks)
+    - Page info display (showing/hiding, content)
+    - Page change callbacks
+    - Custom className support
+    - Canvas accessibility (aria-label, role="alert" for errors)
+    - Navigation data attributes
+    - Cleanup on unmount
+    - Error handling for non-Error objects
+    - Source priority (file > URL > data)
+    - Component exports
+
+### Test Results
+- Backend: 314 tests passing
+- Frontend: 188 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 40 PdfViewer)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks
