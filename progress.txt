@@ -575,3 +575,69 @@
 - Frontend: 105 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Create file upload endpoint for PDF and images
+
+### Completed
+- Created FileStorageService (backend/src/services/FileStorageService.ts) with:
+  - AllowedFileType type: 'pdf' | 'image' for type filtering
+  - SaveFileResult interface for file save operation results
+  - ALLOWED_MIME_TYPES mapping for PDF and image types (jpeg, png, gif, webp)
+  - MIME_TO_EXTENSION mapping for proper file extensions
+  - validateMimeType method: validates file MIME type against allowed types (case-insensitive)
+  - validateFileSize method: validates file size against configurable maximum
+  - generateFileName method: generates unique timestamped filenames
+  - saveFile method: saves file buffer to disk with validation
+    - Validates buffer, original name, MIME type
+    - Validates against allowed types and size limits
+    - Creates upload directory if needed
+    - Returns file metadata (fileName, originalName, filePath, size, mimeType)
+  - getFile method: retrieves file from disk with path traversal protection
+  - deleteFile method: deletes file from disk with path traversal protection
+  - fileExists method: checks if file exists
+  - ensureUploadDir method: creates upload directory if not exists
+  - getMaxFileSize and getAllowedMimeTypes helper methods
+  - Exported singleton instance (fileStorageService)
+- Created uploadController (backend/src/controllers/uploadController.ts) with:
+  - MulterMemoryFile interface for multer memory storage
+  - UploadRequest type: Request with JWT user and multer file
+  - uploadFile function: handles POST /api/upload requests
+    - Uses authenticateJWT middleware for route protection
+    - Supports optional type query parameter ('pdf' | 'image') to filter allowed types
+    - Returns 201 with file metadata on success
+    - Returns 400 for validation errors (no file, invalid type, empty file, size limit)
+    - Returns 500 for unexpected errors
+    - Does not expose file path in response (security)
+- Created uploadRoutes (backend/src/routes/uploadRoutes.ts) with:
+  - Multer configuration for memory storage with size limit from env
+  - POST / route with authenticateJWT middleware and multer single file upload
+- Updated routes index to include upload routes at /api/upload
+- Updated services index to export FileStorageService and related types
+- Updated controllers index to export uploadController
+- Created comprehensive tests (backend/src/__tests__/FileStorageService.test.ts):
+  - 55 test cases covering:
+    - validateMimeType: PDF, image types, case insensitivity, empty/null handling
+    - validateFileSize: within limit, exceeding, zero, negative, NaN
+    - generateFileName: uniqueness, extensions for all MIME types, timestamps
+    - saveFile: valid PDF/images, validation errors, MIME normalization
+    - getFile: retrieval, path traversal protection, error handling
+    - deleteFile: deletion, path traversal protection, error handling
+    - fileExists: existence checks, security
+    - ensureUploadDir: directory creation
+    - Helper methods: getMaxFileSize, getAllowedMimeTypes
+- Created comprehensive tests (backend/src/__tests__/uploadRoutes.test.ts):
+  - 30 test cases covering:
+    - Authentication: 401 without token, invalid token, malformed header
+    - Successful uploads: PDF, JPEG, PNG, GIF, WebP with correct metadata
+    - File path not exposed in response (security)
+    - Type filtering: type=pdf, type=image query parameters
+    - Validation errors: no file, invalid types (text, JSON, HTML, executable)
+    - File field name: correct "file" field, wrong field name handling
+    - Unique filename generation for duplicate uploads
+    - Content type handling for multipart/form-data
+
+### Test Results
+- Backend: 225 tests passing (13 User + 6 env config + 50 AuthService + 30 auth middleware + 41 authRoutes + 55 FileStorageService + 30 uploadRoutes)
+- Frontend: 105 tests passing
+- Linting: Backend passes ESLint checks
+- Formatting: Backend passes Prettier checks

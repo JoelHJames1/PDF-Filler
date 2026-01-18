@@ -498,7 +498,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 
 ### PHASE 2 – FILE STORAGE & DOCUMENT MODEL
 
-- [ ] Create file upload endpoint for PDF and images
+- [x] Create file upload endpoint for PDF and images
 - [ ] Implement FileStorageService with saveFile, getFile, deleteFile methods
 - [ ] Create Document model in MongoDB
 - [ ] Implement document ownership enforcement
