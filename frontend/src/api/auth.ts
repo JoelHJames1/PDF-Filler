@@ -6,10 +6,24 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface RegisterCredentials {
+  email: string;
+  password: string;
+}
+
 export interface LoginResponse {
   user: {
     id: string;
     email: string;
+  };
+  token: string;
+}
+
+export interface RegisterResponse {
+  user: {
+    id: string;
+    email: string;
+    createdAt: string;
   };
   token: string;
 }
@@ -26,6 +40,19 @@ export async function loginUser(credentials: LoginCredentials): Promise<LoginRes
     if (error instanceof AxiosError && error.response) {
       const apiError = error.response.data as ApiError;
       throw new Error(apiError.error || 'Login failed');
+    }
+    throw new Error('Network error. Please try again.');
+  }
+}
+
+export async function registerUser(credentials: RegisterCredentials): Promise<RegisterResponse> {
+  try {
+    const response = await axios.post<RegisterResponse>(`${env.apiUrl}/auth/register`, credentials);
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError && error.response) {
+      const apiError = error.response.data as ApiError;
+      throw new Error(apiError.error || 'Registration failed');
     }
     throw new Error('Network error. Please try again.');
   }

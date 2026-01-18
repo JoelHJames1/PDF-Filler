@@ -463,3 +463,42 @@
 - Frontend: 21 tests passing (2 App + 19 LoginPage)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Create Register page component with form
+
+### Completed
+- Extended auth API module (frontend/src/api/auth.ts) with:
+  - RegisterCredentials interface for type-safe request body
+  - RegisterResponse interface for API response type (includes createdAt)
+  - registerUser function: sends POST request to /api/auth/register
+    - Uses axios for HTTP requests
+    - Handles AxiosError and extracts API error messages
+    - Throws Error with appropriate message for network errors
+- Created RegisterPage component (frontend/src/pages/RegisterPage.tsx) with:
+  - RegisterPageProps interface with optional onRegisterSuccess callback
+  - Form with email, password, and confirm password inputs
+  - Client-side validation:
+    - Required email field (with whitespace trimming)
+    - Required password field
+    - Minimum 8 character password length
+    - Password confirmation matching
+  - Loading state management with disabled inputs during submission
+  - Error display with role="alert" for accessibility
+  - Proper autocomplete attributes (email, new-password)
+  - CSS styling in RegisterPage.css
+- Created comprehensive tests (frontend/src/__tests__/RegisterPage.test.tsx):
+  - 24 test cases covering:
+    - Rendering tests (form elements, input attributes)
+    - Form input handling (typing updates state for all 3 fields)
+    - Form validation (empty email, whitespace email, empty password, short password, empty confirm, password mismatch)
+    - Form submission (calls API, trims email, onRegisterSuccess callback)
+    - Error handling (API errors, generic errors)
+    - Loading state (button text, disabled inputs, re-enable on failure)
+    - Error clearing on new submission
+    - Form submission via Enter key
+
+### Test Results
+- Backend: 140 tests passing
+- Frontend: 45 tests passing (2 App + 19 LoginPage + 24 RegisterPage)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks
