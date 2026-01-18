@@ -473,7 +473,7 @@ AskUbuntu Thread – provides examples of using Ghostscript (ps2pdf and gs comma
 ### PHASE 0 – FOUNDATIONS (PROJECT SETUP)
 
 - [x] Initialize mono-repo with frontend and backend directories
-- [ ] Configure ESLint and Prettier for frontend and backend
+- [x] Configure ESLint and Prettier for frontend and backend
 - [ ] Setup TypeScript for both frontend and backend
 - [ ] Create environment variables configuration (.env files)
 - [ ] Setup basic CI pipeline (build + test)

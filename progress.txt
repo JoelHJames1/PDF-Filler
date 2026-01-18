@@ -43,3 +43,37 @@
 ### Test Results
 - Frontend: 2 tests passing (App component renders correctly)
 - Backend: 13 tests passing (User model validation)
+
+## 2026-01-18: Configure ESLint and Prettier for frontend and backend
+
+### Completed
+- Created backend/.eslintrc.json with TypeScript ESLint configuration:
+  - Parser: @typescript-eslint/parser with project tsconfig.json
+  - Plugins: @typescript-eslint
+  - Extends: eslint:recommended, @typescript-eslint/recommended, prettier
+  - Rules: explicit-function-return-type, no-unused-vars, no-explicit-any, no-console, eqeqeq, curly, prefer-const
+- Created backend/.prettierrc with formatting settings:
+  - Semi, trailing comma (es5), single quotes, 100 char width, 2-space tabs, LF line endings
+- Created backend/.prettierignore (dist, node_modules, coverage, *.md)
+- Added lint, lint:fix, format, format:check scripts to backend/package.json
+- Created frontend/.eslintrc.json with React TypeScript ESLint configuration:
+  - Parser: @typescript-eslint/parser with JSX support
+  - Plugins: @typescript-eslint, react, react-hooks
+  - Extends: eslint:recommended, @typescript-eslint/recommended, react/recommended, react/jsx-runtime, react-hooks/recommended, prettier
+  - Rules: React-specific rules plus TypeScript rules
+- Created frontend/.prettierrc with formatting settings (same as backend + jsxSingleQuote: false)
+- Created frontend/.prettierignore (dist, node_modules, coverage, *.md)
+- Added ESLint and Prettier dependencies to frontend/package.json:
+  - @typescript-eslint/eslint-plugin, @typescript-eslint/parser
+  - eslint, eslint-config-prettier
+  - eslint-plugin-react, eslint-plugin-react-hooks
+  - prettier
+- Added format, format:check scripts to frontend/package.json
+- Fixed unused IUser import in backend/src/__tests__/User.test.ts
+- Formatted backend/src/models/User.ts with Prettier
+
+### Test Results
+- Backend: 13 tests passing
+- Frontend: 2 tests passing
+- Linting: Both frontend and backend pass ESLint checks
+- Formatting: Both frontend and backend pass Prettier checks

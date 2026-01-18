@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { User, IUser } from '../models/User';
+import { User } from '../models/User';
 
 describe('User Model', () => {
   let mongoServer: MongoMemoryServer;
