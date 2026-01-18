@@ -1,7 +1,8 @@
 /**
  * Tests for PdfViewer component
  */
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import PdfViewer from '../components/PdfViewer/PdfViewer';
 
 // Mock pdfjs-dist and our pdfjs lib
@@ -504,6 +505,509 @@ describe('PdfViewer', () => {
     it('exports PdfViewer from components index', async () => {
       const { PdfViewer: ExportedPdfViewer } = await import('../components');
       expect(ExportedPdfViewer).toBeDefined();
+    });
+  });
+
+  describe('navigation toolbar', () => {
+    it('shows navigation toolbar when showNavigation is true (default)', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar')).toBeInTheDocument();
+      });
+    });
+
+    it('hides navigation toolbar when showNavigation is false', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" showNavigation={false} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('pdf-viewer-toolbar')).not.toBeInTheDocument();
+      });
+    });
+
+    it('does not show toolbar when no document is loaded', () => {
+      render(<PdfViewer />);
+      expect(screen.queryByTestId('pdf-viewer-toolbar')).not.toBeInTheDocument();
+    });
+
+    it('renders all navigation buttons', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-first-btn')).toBeInTheDocument();
+        expect(screen.getByTestId('pdf-viewer-prev-btn')).toBeInTheDocument();
+        expect(screen.getByTestId('pdf-viewer-next-btn')).toBeInTheDocument();
+        expect(screen.getByTestId('pdf-viewer-last-btn')).toBeInTheDocument();
+      });
+    });
+
+    it('renders page info in toolbar', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar-page-info')).toHaveTextContent('1 / 5');
+      });
+    });
+  });
+
+  describe('navigation button states', () => {
+    it('disables first and previous buttons on first page', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-first-btn')).toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-prev-btn')).toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-next-btn')).not.toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-last-btn')).not.toBeDisabled();
+      });
+    });
+
+    it('disables next and last buttons on last page', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" initialPage={5} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-first-btn')).not.toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-prev-btn')).not.toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-next-btn')).toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-last-btn')).toBeDisabled();
+      });
+    });
+
+    it('enables all buttons on middle page', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" initialPage={3} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-first-btn')).not.toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-prev-btn')).not.toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-next-btn')).not.toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-last-btn')).not.toBeDisabled();
+      });
+    });
+  });
+
+  describe('next page navigation', () => {
+    it('navigates to next page when next button is clicked', async () => {
+      const onPageChange = jest.fn();
+      render(<PdfViewer url="http://example.com/test.pdf" onPageChange={onPageChange} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar')).toBeInTheDocument();
+      });
+
+      // Clear the initial onPageChange calls
+      onPageChange.mockClear();
+      mockGetPage.mockClear();
+
+      // Click next button
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-next-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onPageChange).toHaveBeenCalledWith(2, 5);
+        expect(mockGetPage).toHaveBeenCalledWith(2);
+      });
+    });
+
+    it('updates page info after navigating to next page', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar-page-info')).toHaveTextContent('1 / 5');
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-next-btn'));
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar-page-info')).toHaveTextContent('2 / 5');
+      });
+    });
+  });
+
+  describe('previous page navigation', () => {
+    it('navigates to previous page when previous button is clicked', async () => {
+      const onPageChange = jest.fn();
+      render(
+        <PdfViewer url="http://example.com/test.pdf" initialPage={3} onPageChange={onPageChange} />
+      );
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar')).toBeInTheDocument();
+      });
+
+      onPageChange.mockClear();
+      mockGetPage.mockClear();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-prev-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onPageChange).toHaveBeenCalledWith(2, 5);
+        expect(mockGetPage).toHaveBeenCalledWith(2);
+      });
+    });
+  });
+
+  describe('first page navigation', () => {
+    it('navigates to first page when first button is clicked', async () => {
+      const onPageChange = jest.fn();
+      render(
+        <PdfViewer url="http://example.com/test.pdf" initialPage={4} onPageChange={onPageChange} />
+      );
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar')).toBeInTheDocument();
+      });
+
+      onPageChange.mockClear();
+      mockGetPage.mockClear();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-first-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onPageChange).toHaveBeenCalledWith(1, 5);
+        expect(mockGetPage).toHaveBeenCalledWith(1);
+      });
+    });
+  });
+
+  describe('last page navigation', () => {
+    it('navigates to last page when last button is clicked', async () => {
+      const onPageChange = jest.fn();
+      render(<PdfViewer url="http://example.com/test.pdf" onPageChange={onPageChange} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar')).toBeInTheDocument();
+      });
+
+      onPageChange.mockClear();
+      mockGetPage.mockClear();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('pdf-viewer-last-btn'));
+      });
+
+      await waitFor(() => {
+        expect(onPageChange).toHaveBeenCalledWith(5, 5);
+        expect(mockGetPage).toHaveBeenCalledWith(5);
+      });
+    });
+  });
+
+  describe('go to page form', () => {
+    it('renders go-to-page form', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-goto-form')).toBeInTheDocument();
+        expect(screen.getByTestId('pdf-viewer-goto-input')).toBeInTheDocument();
+        expect(screen.getByTestId('pdf-viewer-goto-btn')).toBeInTheDocument();
+      });
+    });
+
+    it('has correct input attributes', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        const input = screen.getByTestId('pdf-viewer-goto-input');
+        expect(input).toHaveAttribute('type', 'number');
+        expect(input).toHaveAttribute('min', '1');
+        expect(input).toHaveAttribute('max', '5');
+        expect(input).toHaveAttribute('aria-label', 'Go to page number');
+      });
+    });
+
+    it('has label for accessibility', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText('Go to:')).toBeInTheDocument();
+      });
+    });
+
+    it('go button is disabled when input is empty', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-goto-btn')).toBeDisabled();
+      });
+    });
+
+    it('go button is disabled for invalid page numbers', async () => {
+      const user = userEvent.setup();
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-goto-input')).toBeInTheDocument();
+      });
+
+      // Enter invalid page number (0)
+      await user.type(screen.getByTestId('pdf-viewer-goto-input'), '0');
+      expect(screen.getByTestId('pdf-viewer-goto-btn')).toBeDisabled();
+
+      // Clear and enter invalid page number (> total)
+      await user.clear(screen.getByTestId('pdf-viewer-goto-input'));
+      await user.type(screen.getByTestId('pdf-viewer-goto-input'), '10');
+      expect(screen.getByTestId('pdf-viewer-goto-btn')).toBeDisabled();
+    });
+
+    it('go button is enabled for valid page numbers', async () => {
+      const user = userEvent.setup();
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-goto-input')).toBeInTheDocument();
+      });
+
+      await user.type(screen.getByTestId('pdf-viewer-goto-input'), '3');
+      expect(screen.getByTestId('pdf-viewer-goto-btn')).not.toBeDisabled();
+    });
+
+    it('navigates to page when form is submitted', async () => {
+      const user = userEvent.setup();
+      const onPageChange = jest.fn();
+      render(<PdfViewer url="http://example.com/test.pdf" onPageChange={onPageChange} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-goto-input')).toBeInTheDocument();
+      });
+
+      onPageChange.mockClear();
+      mockGetPage.mockClear();
+
+      await user.type(screen.getByTestId('pdf-viewer-goto-input'), '4');
+      await user.click(screen.getByTestId('pdf-viewer-goto-btn'));
+
+      await waitFor(() => {
+        expect(onPageChange).toHaveBeenCalledWith(4, 5);
+        expect(mockGetPage).toHaveBeenCalledWith(4);
+      });
+    });
+
+    it('clears input after successful navigation', async () => {
+      const user = userEvent.setup();
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-goto-input')).toBeInTheDocument();
+      });
+
+      const input = screen.getByTestId('pdf-viewer-goto-input') as HTMLInputElement;
+      await user.type(input, '3');
+      await user.click(screen.getByTestId('pdf-viewer-goto-btn'));
+
+      await waitFor(() => {
+        expect(input.value).toBe('');
+      });
+    });
+
+    it('submits form on Enter key press', async () => {
+      const user = userEvent.setup();
+      const onPageChange = jest.fn();
+      render(<PdfViewer url="http://example.com/test.pdf" onPageChange={onPageChange} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-goto-input')).toBeInTheDocument();
+      });
+
+      onPageChange.mockClear();
+
+      const input = screen.getByTestId('pdf-viewer-goto-input');
+      await user.type(input, '2{enter}');
+
+      await waitFor(() => {
+        expect(onPageChange).toHaveBeenCalledWith(2, 5);
+      });
+    });
+
+    it('does not navigate for invalid input on submit', async () => {
+      const onPageChange = jest.fn();
+      render(<PdfViewer url="http://example.com/test.pdf" onPageChange={onPageChange} />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-goto-input')).toBeInTheDocument();
+      });
+
+      onPageChange.mockClear();
+
+      // Try to submit with empty input (button is disabled, but test form behavior)
+      const form = screen.getByTestId('pdf-viewer-goto-form');
+      await act(async () => {
+        fireEvent.submit(form);
+      });
+
+      expect(onPageChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('navigation button accessibility', () => {
+    it('buttons have proper aria-labels', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-first-btn')).toHaveAttribute(
+          'aria-label',
+          'First page'
+        );
+        expect(screen.getByTestId('pdf-viewer-prev-btn')).toHaveAttribute(
+          'aria-label',
+          'Previous page'
+        );
+        expect(screen.getByTestId('pdf-viewer-next-btn')).toHaveAttribute(
+          'aria-label',
+          'Next page'
+        );
+        expect(screen.getByTestId('pdf-viewer-last-btn')).toHaveAttribute(
+          'aria-label',
+          'Last page'
+        );
+      });
+    });
+
+    it('buttons have proper titles', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(mockDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-first-btn')).toHaveAttribute('title', 'First page');
+        expect(screen.getByTestId('pdf-viewer-prev-btn')).toHaveAttribute('title', 'Previous page');
+        expect(screen.getByTestId('pdf-viewer-next-btn')).toHaveAttribute('title', 'Next page');
+        expect(screen.getByTestId('pdf-viewer-last-btn')).toHaveAttribute('title', 'Last page');
+      });
+    });
+  });
+
+  describe('single page PDF', () => {
+    const singlePageDocument = {
+      ...mockDocument,
+      numPages: 1,
+    };
+
+    it('disables all navigation buttons for single page PDF', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(singlePageDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-first-btn')).toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-prev-btn')).toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-next-btn')).toBeDisabled();
+        expect(screen.getByTestId('pdf-viewer-last-btn')).toBeDisabled();
+      });
+    });
+
+    it('shows correct page info for single page PDF', async () => {
+      render(<PdfViewer url="http://example.com/test.pdf" />);
+
+      await act(async () => {
+        resolveLoadPdf(singlePageDocument);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('pdf-viewer-toolbar-page-info')).toHaveTextContent('1 / 1');
+      });
     });
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, JSX } from 'react';
+import { useEffect, useRef, useState, useCallback, JSX, ChangeEvent, FormEvent } from 'react';
 import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { loadPdfDocument, loadPdfFromFile } from '../../lib/pdfjs';
 import './PdfViewer.css';
@@ -29,6 +29,8 @@ export interface PdfViewerProps {
   className?: string;
   /** Whether to show page info overlay */
   showPageInfo?: boolean;
+  /** Whether to show navigation controls */
+  showNavigation?: boolean;
 }
 
 /**
@@ -60,6 +62,7 @@ function PdfViewer({
   onPageRender,
   className,
   showPageInfo = true,
+  showNavigation = true,
 }: PdfViewerProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderTaskRef = useRef<ReturnType<PDFPageProxy['render']> | null>(null);
@@ -72,6 +75,9 @@ function PdfViewer({
     error: null,
     isRendering: false,
   });
+
+  // State for the go-to-page input
+  const [pageInput, setPageInput] = useState<string>('');
 
   /**
    * Render a specific page to the canvas
@@ -270,6 +276,42 @@ function PdfViewer({
   }, [goToPage, state.currentPage]);
 
   /**
+   * Navigate to the first page
+   */
+  const firstPage = useCallback((): void => {
+    goToPage(1);
+  }, [goToPage]);
+
+  /**
+   * Navigate to the last page
+   */
+  const lastPage = useCallback((): void => {
+    goToPage(state.totalPages);
+  }, [goToPage, state.totalPages]);
+
+  /**
+   * Handle page input change
+   */
+  const handlePageInputChange = useCallback((e: ChangeEvent<HTMLInputElement>): void => {
+    setPageInput(e.target.value);
+  }, []);
+
+  /**
+   * Handle go-to-page form submission
+   */
+  const handleGoToPageSubmit = useCallback(
+    (e: FormEvent<HTMLFormElement>): void => {
+      e.preventDefault();
+      const pageNum = parseInt(pageInput, 10);
+      if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= state.totalPages) {
+        goToPage(pageNum);
+        setPageInput('');
+      }
+    },
+    [pageInput, state.totalPages, goToPage]
+  );
+
+  /**
    * Check if we can navigate to next page
    */
   const hasNextPage = state.currentPage < state.totalPages;
@@ -330,7 +372,100 @@ function PdfViewer({
         </div>
       )}
 
-      {/* Navigation controls exposed via data attributes for external access */}
+      {/* Visible navigation controls */}
+      {showNavigation && state.document && (
+        <div className="pdf-viewer-toolbar" data-testid="pdf-viewer-toolbar">
+          <div className="pdf-viewer-toolbar-nav">
+            <button
+              type="button"
+              onClick={firstPage}
+              disabled={!hasPreviousPage}
+              className="pdf-viewer-nav-btn"
+              data-testid="pdf-viewer-first-btn"
+              aria-label="First page"
+              title="First page"
+            >
+              &#171;
+            </button>
+            <button
+              type="button"
+              onClick={previousPage}
+              disabled={!hasPreviousPage}
+              className="pdf-viewer-nav-btn"
+              data-testid="pdf-viewer-prev-btn"
+              aria-label="Previous page"
+              title="Previous page"
+            >
+              &#8249;
+            </button>
+            <span
+              className="pdf-viewer-toolbar-page-info"
+              data-testid="pdf-viewer-toolbar-page-info"
+            >
+              {state.currentPage} / {state.totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={nextPage}
+              disabled={!hasNextPage}
+              className="pdf-viewer-nav-btn"
+              data-testid="pdf-viewer-next-btn"
+              aria-label="Next page"
+              title="Next page"
+            >
+              &#8250;
+            </button>
+            <button
+              type="button"
+              onClick={lastPage}
+              disabled={!hasNextPage}
+              className="pdf-viewer-nav-btn"
+              data-testid="pdf-viewer-last-btn"
+              aria-label="Last page"
+              title="Last page"
+            >
+              &#187;
+            </button>
+          </div>
+
+          <form
+            className="pdf-viewer-goto-form"
+            onSubmit={handleGoToPageSubmit}
+            data-testid="pdf-viewer-goto-form"
+          >
+            <label htmlFor="pdf-viewer-goto-input" className="pdf-viewer-goto-label">
+              Go to:
+            </label>
+            <input
+              id="pdf-viewer-goto-input"
+              type="number"
+              min={1}
+              max={state.totalPages}
+              value={pageInput}
+              onChange={handlePageInputChange}
+              placeholder="Page"
+              className="pdf-viewer-goto-input"
+              data-testid="pdf-viewer-goto-input"
+              aria-label="Go to page number"
+            />
+            <button
+              type="submit"
+              className="pdf-viewer-goto-btn"
+              data-testid="pdf-viewer-goto-btn"
+              disabled={
+                !pageInput ||
+                isNaN(parseInt(pageInput, 10)) ||
+                parseInt(pageInput, 10) < 1 ||
+                parseInt(pageInput, 10) > state.totalPages
+              }
+            >
+              Go
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Hidden navigation controls exposed via data attributes for external access */}
       <div
         className="pdf-viewer-navigation"
         data-testid="pdf-viewer-navigation"

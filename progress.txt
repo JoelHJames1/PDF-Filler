@@ -826,3 +826,48 @@
 - Frontend: 188 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 40 PdfViewer)
 - Linting: Frontend passes ESLint checks
 - Formatting: Frontend passes Prettier checks
+
+## 2026-01-18: Implement page navigation (next/prev/go to page)
+
+### Completed
+- Extended PdfViewer component (frontend/src/components/PdfViewer/PdfViewer.tsx) with:
+  - showNavigation prop (default: true) to control toolbar visibility
+  - Visible navigation toolbar with first/prev/next/last page buttons
+  - Page info display in toolbar showing current page / total pages
+  - Go-to-page form with number input and submit button
+  - firstPage and lastPage navigation methods
+  - handlePageInputChange and handleGoToPageSubmit handlers
+  - Input validation (min 1, max totalPages)
+  - Auto-clear input after successful navigation
+  - All buttons have proper aria-labels and titles for accessibility
+  - Buttons are correctly disabled based on navigation state
+- Extended PdfViewer.css with comprehensive toolbar styling:
+  - Dark semi-transparent background toolbar
+  - Navigation button styling with hover and disabled states
+  - Page info display styling
+  - Go-to-page form with label, number input, and submit button
+  - Focus states and transitions for better UX
+  - Removed number input spinner buttons for cleaner appearance
+- Extended PdfViewer tests (frontend/src/__tests__/PdfViewer.test.tsx) with:
+  - 27 new test cases covering:
+    - Navigation toolbar visibility (show/hide with prop, no doc state)
+    - Navigation buttons rendering and page info display
+    - Navigation button disabled states (first page, last page, middle page)
+    - Next page navigation (click, page info update)
+    - Previous page navigation
+    - First page navigation
+    - Last page navigation
+    - Go-to-page form (rendering, input attributes, label accessibility)
+    - Go button disabled states (empty, invalid page numbers)
+    - Go button enabled for valid page numbers
+    - Form submission (click and Enter key)
+    - Input clearing after navigation
+    - Invalid input handling on submit
+    - Navigation button accessibility (aria-labels, titles)
+    - Single page PDF handling (all buttons disabled, correct page info)
+
+### Test Results
+- Backend: 314 tests passing
+- Frontend: 215 tests passing (2 App + 19 LoginPage + 24 RegisterPage + 42 authStorage + 18 ProtectedRoute + 43 pdfjs + 67 PdfViewer)
+- Linting: Frontend passes ESLint checks
+- Formatting: Frontend passes Prettier checks
